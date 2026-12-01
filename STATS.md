@@ -6,11 +6,15 @@ Updated weekly from GitHub. Last update: **2026-12-01**. Data since 2026-12-07.
 |---|---|
 | Page views | 0 |
 | Repository clones (includes each Google Colab session) | 0 |
-| Release downloads | 0 |
+| Release downloads (GitHub) | 0 |
 
 ## Release downloads (total to date)
 
 No published release yet.
+
+## Zenodo and MATLAB File Exchange (totals to date)
+
+Not recorded yet.
 
 ## Where visitors came from (last 14 days)
 

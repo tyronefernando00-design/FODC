@@ -4,11 +4,25 @@ GitHub keeps traffic data for 14 days only, so this is run weekly; each run merg
 latest 14 days into data/*.csv (one row per day, newest values kept) and appends a dated
 snapshot of referrers, popular pages and release downloads. Then it rewrites STATS.md.
 
-Usage:  python3 collect_stats.py [owner/repo]       (needs the GitHub CLI 'gh', signed in)
+Usage:  python3 collect_stats.py [owner/repo] [--zenodo VIEWS DOWNLOADS] [--fex DOWNLOADS]
+(needs the GitHub CLI 'gh', signed in). --zenodo and --fex record the counts shown on the
+Zenodo record and the MATLAB File Exchange page (read by whoever runs this), with today's date.
 """
 import csv, datetime as dt, json, os, subprocess, sys
 
-REPO = sys.argv[1] if len(sys.argv) > 1 else 'tyronefernando00-design/FODC'
+args = sys.argv[1:]
+external = {}
+def _take(flag, n):
+    if flag in args:
+        i = args.index(flag); vals = args[i + 1:i + 1 + n]; del args[i:i + 1 + n]
+        if len(vals) != n or not all(v.isdigit() for v in vals):
+            raise SystemExit(f'{flag} needs {n} whole number(s)')
+        return [int(v) for v in vals]
+z = _take('--zenodo', 2)
+f = _take('--fex', 1)
+if z: external[('Zenodo', 'views')], external[('Zenodo', 'downloads')] = z
+if f: external[('MATLAB File Exchange', 'downloads')] = f[0]
+REPO = args[0] if args else 'tyronefernando00-design/FODC'
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, 'data')
 TODAY = dt.date.today().isoformat()
@@ -75,6 +89,15 @@ for rel in gh('releases'):
                        'downloads': a['download_count']})
 downloads = append_snapshot('release_downloads.csv', dl_now,
                             ['snapshot', 'release', 'asset', 'downloads'])
+ext_rows = read('external.csv')
+if external:
+    ext_rows = append_snapshot('external.csv',
+                               [{'snapshot': TODAY, 'source': k[0], 'metric': k[1], 'value': v}
+                                for k, v in external.items()],
+                               ['snapshot', 'source', 'metric', 'value'])
+ext_latest = {}
+for r in ext_rows:
+    ext_latest[(r['source'], r['metric'])] = (r['snapshot'], int(r['value']))
 
 # ---------------------------------------------------------------- STATS.md
 def iso_week(d):
@@ -106,7 +129,10 @@ L.append(f'Updated weekly from GitHub. Last update: **{TODAY}**. Data since {fir
 L.append('| Since ' + first + ' | |\n|---|---|')
 L.append(f'| Page views | {tot_views} |')
 L.append(f'| Repository clones (includes each Google Colab session) | {tot_clones} |')
-L.append(f'| Release downloads | {total_dl} |\n')
+L.append(f'| Release downloads (GitHub) | {total_dl} |')
+for (src, metric), (when, v) in sorted(ext_latest.items()):
+    L.append(f'| {src} {metric} (to {when}) | {v} |')
+L.append('')
 if wk:
     L.append('## Weekly views and clones\n')
     L.append('```mermaid\nxychart-beta\n    title "Page views per week"')
@@ -126,6 +152,14 @@ if latest:
         L.append(f'| {rel} | {asset} | {n} |')
 else:
     L.append('No published release yet.')
+L.append('')
+L.append('## Zenodo and MATLAB File Exchange (totals to date)\n')
+if ext_latest:
+    L.append('| Source | Count | Value | As of |\n|---|---|---|---|')
+    for (src, metric), (when, v) in sorted(ext_latest.items()):
+        L.append(f'| {src} | {metric} | {v} | {when} |')
+else:
+    L.append('Not recorded yet.')
 L.append('')
 L.append('## Where visitors came from (last 14 days)\n')
 if last_refs:
