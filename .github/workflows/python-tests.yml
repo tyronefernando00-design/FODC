@@ -1,0 +1,46 @@
+name: Python interface tests
+
+# Runs the fodc Python interface tests against the solver source (no build needed).
+# Only on pull requests that touch the interface or the solver, and on demand,
+# so ordinary pushes use no build minutes.
+on:
+  pull_request:
+    paths:
+      - 'python/**'
+      - 'solver_src/**'
+      - '.github/workflows/python-tests.yml'
+  workflow_dispatch:
+    inputs:
+      include_slow:
+        description: 'Also run the slow reference systems (n >= 15, about 10 minutes)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: "1"
+      SYMPY_GROUND_TYPES: gmpy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install solver and interface dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r solver_src/requirements.txt
+          python -m pip install -e "python[test,sympy]" scipy
+      - name: Run tests
+        working-directory: python
+        run: |
+          if [ "${{ inputs.include_slow }}" = "true" ]; then
+            python -m pytest -v
+          else
+            python -m pytest -v -m "not slow"
+          fi

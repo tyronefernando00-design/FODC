@@ -1,0 +1,63 @@
+name: Default-settings benchmark sample
+
+# Runs 42 cases of the 1,000-system benchmark through FODC Solver with its DEFAULT options
+# (as FODC.m uses them: automatic pole selection on, automatic time limits). Manual trigger only.
+on:
+  workflow_dispatch:
+
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: 1
+            cases: "37,78,349"
+          - shard: 2
+            cases: "364,506,557"
+          - shard: 3
+            cases: "76,452,611"
+          - shard: 4
+            cases: "154,455,477"
+          - shard: 5
+            cases: "215,310,614"
+          - shard: 6
+            cases: "172,293,388"
+          - shard: 7
+            cases: "43,58,153"
+          - shard: 8
+            cases: "335,564,578"
+          - shard: 9
+            cases: "96,343,465"
+          - shard: 10
+            cases: "30,70,491"
+          - shard: 11
+            cases: "160,569,669"
+          - shard: 12
+            cases: "27,97,203"
+          - shard: 13
+            cases: "71,72,209"
+          - shard: 14
+            cases: "98,573,696"
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r solver_src/requirements.txt
+      - name: Run cases ${{ matrix.cases }}
+        run: python benchmarks/run_default_sample.py solver_src benchmarks/default_sample out ${{ matrix.cases }}
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: default-sample-shard-${{ matrix.shard }}
+          path: |
+            out/case_*.json
+            out/work_*/console.log
+            out/work_*/response.json

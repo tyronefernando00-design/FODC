@@ -1,0 +1,52 @@
+FODC V1.0 - Third-party software notices
+
+FODC itself (FODC.m and the FODC Solver source code in solver_src/) is
+distributed under the BSD 3-Clause licence in LICENSE.txt.
+
+The standalone executable FODC Solver (bin/FODC_Solver, or FODC_Solver.exe on
+Windows) is built with PyInstaller and contains the open-source components
+listed below. Each component remains under its own licence; the FODC licence
+does not restrict your rights under these licences. The full licence texts of
+the exact versions bundled are in the folder THIRD_PARTY_LICENSES, which
+collect_licenses.py copies from the build environment when the solver is built.
+
+  Component                 Licence                         Project
+  ------------------------  ------------------------------  -----------------------------------
+  Python                    Python Software Foundation      https://www.python.org
+                            License
+  SymPy                     BSD 3-Clause                    https://www.sympy.org
+  mpmath                    BSD 3-Clause                    https://mpmath.org
+  NumPy                     BSD 3-Clause (and licences of   https://numpy.org
+                            bundled components, e.g.
+                            OpenBLAS, LAPACK)
+  SciPy                     BSD 3-Clause (and licences of   https://scipy.org
+                            bundled components)
+  Z3 Theorem Prover         MIT                             https://github.com/Z3Prover/z3
+  gmpy2                     LGPL-3.0-or-later               https://github.com/aleaxit/gmpy
+  GMP (GNU Multiple         LGPL-3.0-or-later or            https://gmplib.org
+  Precision library),       GPL-2.0-or-later
+  bundled with gmpy2
+  MPFR, bundled with gmpy2  LGPL-3.0-or-later               https://www.mpfr.org
+  MPC, bundled with gmpy2   LGPL-3.0-or-later               https://www.multiprecision.org/mpc
+  PyInstaller bootloader    GPL-2.0-or-later with the       https://pyinstaller.org
+                            PyInstaller bootloader
+                            exception, which permits
+                            distributing the frozen
+                            executable under any licence
+
+LGPL components (gmpy2, GMP, MPFR, MPC)
+---------------------------------------
+These libraries are included unmodified, as distributed in the gmpy2 Python
+package. The LGPL lets you replace them with your own versions. To do so,
+rebuild FODC Solver from the complete source code supplied in solver_src/,
+using the build script for your platform (build_solver_mac.sh,
+build_solver_linux.sh or build_solver_windows.bat) after installing the gmpy2
+and library versions of your choice. The source code of the libraries
+themselves is available from the project pages above.
+
+MATLAB
+------
+FODC.m uses only built-in MATLAB functions; the Symbolic Math Toolbox is needed
+only if sym inputs are used. MATLAB is a product of The MathWorks, Inc. and is
+not distributed with FODC. FODC is not affiliated with or endorsed by The
+MathWorks, Inc.

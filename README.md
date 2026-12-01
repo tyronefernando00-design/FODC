@@ -1,0 +1,97 @@
+![FODC — Functional Observer Design Calculator](docs/FODC_banner.png)
+
+# FODC — Functional Observer Design Calculator
+
+*Certified minimum-order functional observers, computed exactly.*
+
+<p>Try FODC in your browser, nothing to install:&nbsp;&nbsp;<a href="https://colab.research.google.com/github/tyronefernando00-design/FODC/blob/main/python/examples/FODC_Colab.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab" height="50" align="absmiddle"></a></p>
+
+[![Latest release](https://img.shields.io/github/v/release/tyronefernando00-design/FODC?label=release)](https://github.com/tyronefernando00-design/FODC/releases/latest)
+[![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Ftyronefernando00-design%2FFODC%2Fstats%2Fbadge_downloads.json)](https://github.com/tyronefernando00-design/FODC/blob/stats/STATS.md)
+[![Licence: BSD-3-Clause](https://img.shields.io/badge/licence-BSD--3--Clause-blue)](LICENSE.txt)
+· [Usage statistics](https://github.com/tyronefernando00-design/FODC/blob/stats/STATS.md)
+
+Given a linear system ẋ = Ax + Bu, y = Cx, and a functional z = Lx to estimate, FODC:
+
+- tests whether z can be estimated from y (functional observability);
+- **certifies the minimum observer order q_min**, with exact proofs that no smaller order exists;
+- designs an observer of order q_min in standard form, ẇ = Nw + Jy + Hu, ẑ = [I 0]w + Ey, and verifies it exactly;
+- chooses default poles automatically, or designs exactly at poles you choose.
+
+FODC can be used in three ways:
+
+- **In your browser**, with nothing to install: the Colab notebook (button above).
+- **In MATLAB on your computer**: **`FODC.m`**, the MATLAB calculator you call, with **FODC Solver**, a standalone exact solver included in the download. Python is not needed.
+- **In Python on your computer**: the `fodc` package, which uses the same solver and gives the same certified results (see below).
+
+## Quick start
+
+```matlab
+addpath('/path/to/FODC_V1.0/matlab')
+A = [0 1 0 0 0; 0 0 1 0 0; 0 0 0 1 0; 0 0 0 0 1; -1 -2 -3 -2 -1];
+B = [0; 0; 0; 0; 1];  C = [1 0 0 0 0];  L = [0 0 1 0 0];
+R  = FODC(A,B,C,L);                          % certify q_min and design the observer
+R2 = FODC(R,'Poles',[-1+1i -1-1i -2 -3]);    % redesign exactly at your poles
+```
+
+**Downloads:** [latest release](https://github.com/tyronefernando00-design/FODC/releases/latest), for macOS on Apple silicon (M1 or later; not Intel Macs), Windows x64 and Linux x64. Other computers can build the solver from `solver_src/` (see the user guide, §12).
+
+See **[USER_GUIDE.md](USER_GUIDE.md)** for installation, output, options and troubleshooting. To check an installation, run `FODC_acceptance_tests`, which uses 24 reference systems.
+
+**From Python (preview).** The same solver can be used from Python; see [`python/README.md`](python/README.md). To try FODC without installing anything, use the Colab notebook (button at the top).
+
+```python
+import fodc
+res  = fodc.design(A, B, C, L)                 # same certified result as FODC.m
+res2 = res.redesign([-1+1j, -1-1j, -2, -3])
+```
+
+## Contents
+
+| Folder or file | Contents |
+|---|---|
+| `matlab/` | `FODC.m`, `FODC_tutorial.m` (guided tour), `FODC_demo.m`, `FODC_acceptance_tests.m` |
+| `python/` | Python interface (preview): the `fodc` package, tutorial notebook and tests |
+| `bin/` | FODC Solver for the platforms in the release |
+| `solver_src/` | Complete source code of FODC Solver, with build scripts for macOS, Linux and Windows |
+| `docs/` | Banner, icons and overview image |
+
+## How to cite
+
+If you use FODC in published work, please cite:
+
+1. T. Fernando, "A Minimum-Order Functional Observer Beyond the Darouach and Luenberger Constructions," [arXiv:2609.33615](https://arxiv.org/abs/2609.33615), 2026.
+2. T. Fernando, "Complete Characterization of Minimum-Order Functional Observers from Darouach to Luenberger," [arXiv:2609.37992](https://arxiv.org/abs/2609.37992), 2026.
+
+Machine-readable details are in [`CITATION.cff`](CITATION.cff).
+
+If you extend or build on FODC, please cite these papers as well as the software.
+
+## Contributing
+
+Contributions are welcome: bug reports, difficult examples, documentation, speed-ups and
+new features. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to propose a change and
+[`ROADMAP.md`](ROADMAP.md) for what is planned and where help is wanted; every change is
+reviewed before it is merged, and contributors are credited in
+[`CONTRIBUTORS.md`](CONTRIBUTORS.md) and the [`CHANGELOG.md`](CHANGELOG.md).
+
+## Author
+
+**Tyrone Fernando**  
+Professor, The University of Western Australia  
+Email: [tyrone.fernando@uwa.edu.au](mailto:tyrone.fernando@uwa.edu.au) ·
+[UWA profile](https://research-repository.uwa.edu.au/en/persons/tyrone-fernando/) ·
+[ORCID](https://orcid.org/0000-0003-0140-8887) ·
+[Google Scholar](https://scholar.google.com/citations?user=VWaICC8AAAAJ)
+
+## Acknowledgement
+
+FODC was designed and written by Tyrone Fernando, with the assistance of Claude, an AI
+assistant made by Anthropic, for programming and testing the software. The theory and the
+results it implements are those of the papers listed above.
+
+## Licence
+
+BSD 3-Clause; see [`LICENSE.txt`](LICENSE.txt). FODC Solver bundles open-source components under their own licences; see [`THIRD_PARTY_NOTICES.txt`](THIRD_PARTY_NOTICES.txt).
+
+FODC is not affiliated with or endorsed by The MathWorks, Inc.

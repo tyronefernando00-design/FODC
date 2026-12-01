@@ -1,0 +1,131 @@
+name: Build and test FODC Solver
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'benchmarks/**'
+      - '.github/workflows/benchmark-defaults.yml'
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: 'Platforms to build'
+        type: choice
+        default: 'Windows and Linux'
+        options:
+          - 'Windows and Linux'
+          - 'All three'
+          - 'Linux only'
+          - 'Windows only'
+          - 'macOS only'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Pushes and pull requests build Linux only (on a private repository macOS minutes count
+        # 10x and Windows 2x); manual runs build the platforms chosen. Release zips are the tested
+        # packages, attached by hand; publishing a release does not rebuild them.
+        label: ${{ fromJSON(
+          github.event_name == 'release' && '["macOS_arm64","Windows_x64","Linux_x64"]' ||
+          github.event_name != 'workflow_dispatch' && '["Linux_x64"]' ||
+          inputs.platforms == 'All three' && '["macOS_arm64","Windows_x64","Linux_x64"]' ||
+          inputs.platforms == 'Linux only' && '["Linux_x64"]' ||
+          inputs.platforms == 'Windows only' && '["Windows_x64"]' ||
+          inputs.platforms == 'macOS only' && '["macOS_arm64"]' ||
+          '["Windows_x64","Linux_x64"]') }}
+    runs-on: ${{ matrix.label == 'macOS_arm64' && 'macos-latest' || matrix.label == 'Windows_x64' && 'windows-latest' || 'ubuntu-22.04' }}
+    env:
+      SOLVER_EXE: ${{ matrix.label == 'Windows_x64' && 'FODC_Solver.exe' || 'FODC_Solver' }}
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: utf-8
+    defaults:
+      run:
+        shell: bash
+        working-directory: solver_src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt pyinstaller
+      - name: Run solver tests
+        env:
+          SYMPY_GROUND_TYPES: gmpy
+        run: python test_v5_13.py
+      - name: Build FODC Solver
+        run: python -m PyInstaller --noconfirm --clean fodc_engine.spec
+      - name: Self-test the executable
+        run: |
+          ./dist/FODC_Solver/${{ env.SOLVER_EXE }} --version
+          ./dist/FODC_Solver/${{ env.SOLVER_EXE }} --self-test
+      - name: Regression - large exact integers (benchmark case 70, n=22)
+        run: |
+          cd regression
+          ../dist/FODC_Solver/${{ env.SOLVER_EXE }} --request case_0070_request.json --response case_0070_response.json > case_0070.log 2>&1 || true
+          python -c "import json,sys; r=json.load(open('case_0070_response.json')); m=r.get('minimum',{}); d=r.get('default_observer') or {}; ok=r['status']=='OK' and m.get('q')==13 and m.get('status')=='PROVED_MINIMUM' and d.get('exact_checks',{}).get('sylvester') is True; print('case 70:', r['status'], m.get('q'), m.get('status')); sys.exit(0 if ok else 1)" || (tail -40 case_0070.log; exit 1)
+      - name: Regression - chain witness rank check (benchmark case 25, n=29)
+        run: |
+          cd regression
+          ../dist/FODC_Solver/${{ env.SOLVER_EXE }} --request case_0025_request.json --response case_0025_response.json > case_0025.log 2>&1 || true
+          python -c "import json,sys; r=json.load(open('case_0025_response.json')); m=r.get('minimum',{}); d=r.get('default_observer') or {}; ok=r['status']=='OK' and m.get('q')==8 and m.get('status')=='PROVED_MINIMUM' and d.get('exact_checks',{}).get('sylvester') is True; print('case 25:', r['status'], m.get('q'), m.get('status')); sys.exit(0 if ok else 1)" || (tail -40 case_0025.log; exit 1)
+        timeout-minutes: 10
+      - name: Regression - optional search deadline (benchmark case 129, n=29, q=28)
+        run: |
+          cd regression
+          ../dist/FODC_Solver/${{ env.SOLVER_EXE }} --request case_0129_request.json --response case_0129_response.json > case_0129.log 2>&1 || true
+          python -c "import json,sys; r=json.load(open('case_0129_response.json')); m=r.get('minimum',{}); d=r.get('default_observer') or {}; ok=r['status']=='OK' and m.get('q')==28 and m.get('status')=='PROVED_MINIMUM' and d.get('exact_checks',{}).get('sylvester') is True; print('case 129:', r['status'], m.get('q'), m.get('status')); sys.exit(0 if ok else 1)" || (tail -40 case_0129.log; exit 1)
+        timeout-minutes: 20
+      - name: Regression - run time limit keeps the certificate (benchmark case 156, n=30, q=29)
+        run: |
+          cd regression
+          ../dist/FODC_Solver/${{ env.SOLVER_EXE }} --request case_0156_request.json --response case_0156_response.json > case_0156.log 2>&1 || true
+          python -c "import json,sys; r=json.load(open('case_0156_response.json')); m=r.get('minimum',{}); d=r.get('default_observer') or {}; ok=r['status']=='OK' and m.get('q')==29 and m.get('status')=='PROVED_MINIMUM' and all(d.get('exact_checks',{}).values()); print('case 156:', r['status'], m.get('q'), m.get('status'), r.get('tuning_status')); sys.exit(0 if ok else 1)" || (tail -40 case_0156.log; exit 1)
+        timeout-minutes: 15
+      - name: Regression - optional LLL step on a sparse system (structured case 92, n=21)
+        run: |
+          cd regression
+          ../dist/FODC_Solver/${{ env.SOLVER_EXE }} --request case_s092_request.json --response case_s092_response.json > case_s092.log 2>&1 || true
+          python -c "import json,sys; r=json.load(open('case_s092_response.json')); m=r.get('minimum',{}); d=r.get('default_observer') or {}; ok=r['status']=='OK' and m.get('q')==8 and m.get('status')=='PROVED_MINIMUM' and all(d.get('exact_checks',{}).values()); print('case s92:', r['status'], m.get('q'), m.get('status')); sys.exit(0 if ok else 1)" || (tail -40 case_s092.log; exit 1)
+        timeout-minutes: 10
+      - name: Regression - unobservable part computed fast; lifted witness (structured case 475, n=29)
+        run: |
+          cd regression
+          ../dist/FODC_Solver/${{ env.SOLVER_EXE }} --request case_s475_request.json --response case_s475_response.json > case_s475.log 2>&1 || true
+          python -c "import json,sys; r=json.load(open('case_s475_response.json')); m=r.get('minimum',{}); d=r.get('default_observer') or {}; ok=r['status']=='OK' and m.get('q')==15 and m.get('status')=='PROVED_MINIMUM' and all(d.get('exact_checks',{}).values()); print('case s475:', r['status'], m.get('q'), m.get('status')); sys.exit(0 if ok else 1)" || (tail -40 case_s475.log; exit 1)
+        timeout-minutes: 15
+      - name: Regression - chain decision stays fast (structured case 549, n=28; was ~1,930 s)
+        run: |
+          cd regression
+          ../dist/FODC_Solver/${{ env.SOLVER_EXE }} --request case_s549_request.json --response case_s549_response.json > case_s549.log 2>&1 || true
+          python -c "import json,sys; r=json.load(open('case_s549_response.json')); m=r.get('minimum',{}); ok=r['status']=='OK' and m.get('q')==7 and m.get('status')=='PROVED_MINIMUM'; print('case s549:', r['status'], m.get('q'), m.get('status')); sys.exit(0 if ok else 1)" || (tail -40 case_s549.log; exit 1)
+        timeout-minutes: 3
+      - name: Regression - exact rule E7 certifies a formerly probabilistic case (structured 268)
+        run: |
+          cd regression
+          ../dist/FODC_Solver/${{ env.SOLVER_EXE }} --request case_s268_request.json --response case_s268_response.json > case_s268.log 2>&1 || true
+          python -c "import json,sys; r=json.load(open('case_s268_response.json')); m=r.get('minimum',{}); a=(r.get('independent_audit') or {}).get('status'); ok=r['status']=='OK' and m.get('q')==11 and m.get('status')=='PROVED_MINIMUM' and a=='PASS'; print('case s268:', r['status'], m.get('q'), m.get('status'), 'audit', a); sys.exit(0 if ok else 1)" || (tail -40 case_s268.log; exit 1)
+        timeout-minutes: 4
+      - name: Collect licences
+        run: python collect_licenses.py dist
+      - name: Assemble complete package
+        working-directory: .
+        run: python make_package.py ${{ matrix.label }} solver_src/dist/FODC_Solver solver_src/dist/THIRD_PARTY_LICENSES
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: FODC_V1.0_${{ matrix.label }}
+          path: FODC_V1.0_${{ matrix.label }}.zip
+          compression-level: 0
+      - name: Attach to release
+        if: github.event_name == 'release'
+        working-directory: .
+        run: gh release upload "${{ github.event.release.tag_name }}" FODC_V1.0_${{ matrix.label }}.zip --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}

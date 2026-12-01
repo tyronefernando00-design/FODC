@@ -1,0 +1,19 @@
+# build output (FODC Solver executables go in GitHub Releases, not in the repository)
+bin/FODC_Solver
+bin/FODC_Solver.exe
+bin/_internal/
+bin/FODC_Engine
+bin/FODC_Engine.exe
+solver_src/.build_venv/
+solver_src/build/
+solver_src/dist/
+THIRD_PARTY_LICENSES/
+# Python and system files
+__pycache__/
+*.pyc
+.DS_Store
+# FODC work folders and test output
+FODC_acceptance_results.csv
+**/checkpoints/
+package_build/
+FODC_V1.0_*.zip

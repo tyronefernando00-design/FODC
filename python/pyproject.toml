@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fodc"
+dynamic = ["version"]
+description = "FODC - Functional Observer Design Calculator: certified minimum-order functional observers, computed exactly"
+readme = "README.md"
+license = {text = "BSD-3-Clause"}
+authors = [{name = "Tyrone Fernando", email = "tyrone.fernando@uwa.edu.au"}]
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.21"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: BSD License",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Intended Audience :: Science/Research",
+]
+
+[project.optional-dependencies]
+# sympy: ExactMatrix.to_sympy() and SymPy matrix input.  The solver itself is the separate
+# FODC_Solver executable; to run the solver SOURCE instead, install solver_src/requirements.txt.
+sympy = ["sympy>=1.12"]
+test = ["pytest>=7", "sympy>=1.12"]
+
+[project.urls]
+Homepage = "https://github.com/tyronefernando00-design/FODC"
+
+[tool.setuptools]
+packages = ["fodc"]
+
+[tool.setuptools.dynamic]
+version = {attr = "fodc._version.__version__"}
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: long-running solver cases (the full reference set)"]

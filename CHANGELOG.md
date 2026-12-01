@@ -1,0 +1,34 @@
+# Changelog
+
+## V1.0 (first public release)
+
+Based on internal development version V5.26.
+
+Added before release (30 Nov 2026):
+
+- **Exact rule E7 (fixed invariant part).** A new exact rule in the chain decision. It proves the minimality certificates that the earlier pre-release solver could only check by a randomized test. All 7 structured benchmark cases that were PASS_PROBABILISTIC with the earlier pre-release solver (241, 247, 248, 251, 268, 276, 370) now pass the independent audit exactly (PASS), with the same q_min, and 3–42 times faster (same machine and options). On 8 other structured cases, results are identical and the new solver is never slower (up to 8 times faster). The rule needs no symbolic algebra and no randomness: exact ranks at the points of a finite lattice prove a polynomial identity. The audit re-derives it, and the solver's self-test checks that it certifies one case and rejects a forged one. New CI regression: structured case 268 must pass the audit exactly.
+- **"Not functionally observable" is reported as a result, not an error.** `FODC` prints "Result: NOT FUNCTIONALLY OBSERVABLE" and returns results with `functionallyObservable = false` (no observer exists, so `minimumOrder` is empty); every other result has `functionallyObservable = true`. In Python, `fodc.design` returns a `fodc.NotObservableResult` instead of raising an exception. The acceptance tests show this case as "NOT FUNCTIONALLY OBSERVABLE".
+- **Faster start-up: FODC Solver is shipped as a folder.** `bin/FODC_Solver` now comes with a `bin/_internal/` folder holding its libraries, instead of being a single self-extracting file. A single file unpacks its libraries afresh on every run, and macOS checks newly unpacked libraries each time, which added about 4–10 s to every FODC call from MATLAB on a Mac. Paths and usage are unchanged. On macOS, the download block is now removed from the whole folder (`xattr -dr com.apple.quarantine <FODC folder>`).
+- **Python interface (preview).** `fodc.design(A, B, C, L)` and `result.redesign(poles)` run the same FODC Solver as `FODC.m`, so certified results are identical. Input may be NumPy arrays, nested lists, SymPy matrices or a python-control/SciPy `StateSpace` model, with exact entries (fractions, decimals, `'1/3'`) and the same exact-number and rounding rules as MATLAB. Results keep exact values alongside floats; `result.simulate(t)` checks convergence. In an interactive console `fodc.design` offers to redesign at your poles, as `FODC.m` does (`interactive=`). Includes a tutorial (script and Jupyter notebook) and tests mirroring the MATLAB acceptance tests. See `python/README.md`.
+- **Google Colab notebook** (`python/examples/FODC_Colab.ipynb`): FODC in the browser, free of charge, for the paper examples, your own system (MATLAB-style matrix text or a `.json`/`.mat` file) and batches of systems saved to Google Drive. `fodc.run_batch` writes results as it goes and continues an interrupted run; `fodc.parse_matrix` and `fodc.load_system` read matrices and system files.
+
+Pre-release changes from the 1,000-system benchmark:
+
+- **Exact input by default.** Entries are used exactly; only entries needing more than 8 significant digits are rounded to 4 decimal places (`RoundDigits` now defaults to this automatic mode).
+- **Certified results are never lost to a time limit.** Optional parameter tuning stops at a deadline derived from the run limit and the certified observer is returned.
+- **Single output (p = 1).** q_min = n0 − 1 (reduced-order Luenberger observer of the observable subsystem); redundant searches are skipped and FODC reports when q_min equals the Luenberger order n0 − p.
+- **Input checks.** Rank-deficient C, L or [C; L] are rejected with a clear message.
+- **Time for the certificate.** The chain decision, which proves q_min, may use up to half of the time left in the run (previously a fixed 300 s), so large systems are certified instead of ending with an upper bound.
+- **Unobservable systems.** The unobservable part is computed with fast exact arithmetic (it could stall for over an hour at n ≈ 30), and the observer found by the certification step is passed on for unobservable systems too, so it is no longer re-searched.
+- **Time for the order analysis.** Like the certification step, the order analysis may use up to half of the time left in the run.
+- **Audit of randomized proofs.** When part of a minimality proof uses the randomized test, the independent audit re-runs that test with a different prime (2⁸⁹ − 1) and fresh random points, and reports PASS_PROBABILISTIC (error at most 2⁻²⁰⁷ per partition) instead of UNVERIFIED.
+- **Robustness.** Exact modular full-rank tests in the chain-witness search; hard deadlines on optional searches; large-integer support in the standalone solver.
+
+- **Certified minimum order.** q_min is certified with exact proofs that no smaller order exists. They combine algebraic certificates with the new chain decision procedure.
+- **Proved lower bound.** FODC reports the bound q_LB = max(q0, n0 − p − Σ_j min(t − 1, e_j)) and says when q_min attains it.
+- **Independent audit.** A separate audit re-derives every certificate, including chain-decision certificates.
+- **Standard observer form.** The observer is ẇ = Nw + Jy + Hu, ẑ = [I 0]w + Ey, with exact verification and automatic choice of default poles.
+- **Custom poles.** You can redesign exactly at poles you choose, including complex-conjugate pairs.
+- **New names.** FODC.m (the calculator) calls FODC Solver (`FODC_Solver`). The environment variable is `FODC_SOLVER`; the pre-release names `FODC_Engine` and `FODC_ENGINE` are still accepted.
+- **Acceptance tests.** `FODC_acceptance_tests.m` runs 24 reference systems.
+- **Licence.** FODC is released under the BSD 3-Clause licence.
