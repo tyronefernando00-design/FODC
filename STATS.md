@@ -1,35 +1,35 @@
 # FODC usage statistics
 
-Updated weekly from GitHub. Last update: **2026-12-02**. Data since 2026-12-02.
+Updated weekly from GitHub. Last update: **2026-12-03**. Data since 2026-12-02.
 
 | Since 2026-12-02 | |
 |---|---|
 | Page views | 0 |
 | Repository clones (includes Colab sessions and automatic builds) | 0 |
-| Release downloads (GitHub, packages) | 5 |
-| Google Colab sessions (all versions) | 3 |
+| Release downloads (GitHub, packages) | 9 |
+| Google Colab sessions (all versions) | 5 |
 
 ## Release downloads (total to date)
 
 | Release | File | Downloads |
 |---|---|---|
 | v1.0.0 | FODC_V1.0.mltbx (MATLAB toolbox; not in the total) | 3 |
-| v1.0.0 | FODC_V1.0_Linux_x64.zip | 2 |
+| v1.0.0 | FODC_V1.0_Linux_x64.zip | 3 |
 | v1.0.0 | FODC_V1.0_Windows_x64.zip | 2 |
 | v1.0.0 | FODC_V1.0_macOS_arm64.zip | 1 |
-| v1.0.1 | FODC_V1.0.1.mltbx (MATLAB toolbox; not in the total) | 0 |
-| v1.0.1 | FODC_V1.0_Linux_x64.zip | 0 |
-| v1.0.1 | FODC_V1.0_Windows_x64.zip | 0 |
-| v1.0.1 | FODC_V1.0_macOS_arm64.zip | 0 |
+| v1.0.1 | FODC_V1.0.1.mltbx (MATLAB toolbox; not in the total) | 3 |
+| v1.0.1 | FODC_V1.0_Linux_x64.zip | 1 |
+| v1.0.1 | FODC_V1.0_Windows_x64.zip | 1 |
+| v1.0.1 | FODC_V1.0_macOS_arm64.zip | 1 |
 
 ## Google Colab sessions by version
 
-Current version, **v1.0.1**: **0** sessions.
+Current version, **v1.0.1**: **2** sessions.
 
 | Earlier version | Sessions |
 |---|---|
 | v1.0.0 | 3 |
-| **All versions** | **3** |
+| **All versions** | **5** |
 
 ## Zenodo and MATLAB File Exchange (totals to date)
 
