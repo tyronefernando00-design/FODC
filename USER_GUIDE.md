@@ -120,7 +120,7 @@ Poles: [ -2, -3 ]
 
 Poles are typed as a MATLAB vector; complex poles as `[-1+1i, -1-1i, -2]`, exact fractions as `sym([-1 -3/2])`. You can call FODC from any folder once it is on the MATLAB path (§3); its working files go to a temporary folder (`R.workDirectory`).
 
-`FODC_demo.m` contains this example and a 20-state example. `FODC_tutorial.m` is a guided tour: the example from paper 1, checking the observer by simulation, choosing your own poles, the single-output case, and what happens when no observer exists.
+`FODC_demo.m` contains this example and a 20-state example. `FODC_tutorial.m` is a guided tour: the example from [arXiv:2609.33615](https://arxiv.org/abs/2609.33615), checking the observer by simulation, choosing your own poles, the single-output case, and what happens when no observer exists.
 
 The first call in each MATLAB session can take 10–20 seconds before any output appears, while the solver starts.
 

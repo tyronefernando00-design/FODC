@@ -9,7 +9,7 @@
 % FODC certifies the minimum observer order q_min in exact arithmetic, designs an
 % exact observer of that order and checks it. No toolboxes are needed.
 
-%% 1. The example from paper 1: n = 8 states, p = 2 outputs, r = 2 functionals
+%% 1. The example from arXiv:2609.33615 (https://arxiv.org/abs/2609.33615): n = 8 states, p = 2 outputs, r = 2 functionals
 A = [-14   3  -4   5  -1  -1   1   0
       -3   5   3  -2  -6   0   8   0
       22 -17   1  -9   8   3 -11   0
@@ -28,7 +28,7 @@ R = FODC(A,B,C,L,'Interactive',false);
 
 % FODC prints the certificate and the observer. The key results:
 fprintf('Certified minimum order q_min = %d\n', R.minimumOrder);
-% Here q_min = q0 = 4 > r = 2: the order-q0 observer of paper 1 is minimal.
+% Here q_min = q0 = 4 > r = 2: the order-q0 observer of arXiv:2609.33615 is minimal.
 % (In generic random systems this happens essentially only when q0 = r; this
 % example has special structure.)
 

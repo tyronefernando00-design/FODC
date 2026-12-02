@@ -18,7 +18,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # use the fodc package next door
 import fodc
 
-# %% 1. The example from paper 1: n = 8 states, p = 2 outputs, r = 2 functionals
+# %% 1. The example from arXiv:2609.33615 (https://arxiv.org/abs/2609.33615): n = 8 states, p = 2 outputs, r = 2 functionals
 A = np.array([[-14,   3,  -4,   5,  -1,  -1,   1,   0],
               [ -3,   5,   3,  -2,  -6,   0,   8,   0],
               [ 22, -17,   1,  -9,   8,   3, -11,   0],
@@ -37,7 +37,7 @@ R = fodc.design(A, B, C, L, verbose=False)
 
 # FODC prints the certificate and the observer.  The key results:
 print(f'Certified minimum order q_min = {R.q_min}  (q0 = {R.q0}, audit {R.audit})')
-# Here q_min = q0 = 4 > r = 2: the order-q0 observer of paper 1 is minimal.
+# Here q_min = q0 = 4 > r = 2: the order-q0 observer of arXiv:2609.33615 is minimal.
 
 # Exact values are kept as fractions; the float matrices are for simulation and use.
 print('N[0, 0] exactly:', R.default.exact['N'][0, 0])
