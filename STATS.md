@@ -6,7 +6,7 @@ Updated weekly from GitHub. Last update: **2026-12-02**. Data since 2026-12-02.
 |---|---|
 | Page views | 0 |
 | Repository clones (includes Colab sessions and automatic builds) | 0 |
-| Release downloads (GitHub, packages) | 4 |
+| Release downloads (GitHub, packages) | 5 |
 | Google Colab sessions (all versions) | 3 |
 
 ## Release downloads (total to date)
@@ -14,14 +14,22 @@ Updated weekly from GitHub. Last update: **2026-12-02**. Data since 2026-12-02.
 | Release | File | Downloads |
 |---|---|---|
 | v1.0.0 | FODC_V1.0.mltbx (MATLAB toolbox; not in the total) | 3 |
-| v1.0.0 | FODC_V1.0_Linux_x64.zip | 1 |
+| v1.0.0 | FODC_V1.0_Linux_x64.zip | 2 |
 | v1.0.0 | FODC_V1.0_Windows_x64.zip | 2 |
 | v1.0.0 | FODC_V1.0_macOS_arm64.zip | 1 |
+| v1.0.1 | FODC_V1.0.1.mltbx (MATLAB toolbox; not in the total) | 0 |
+| v1.0.1 | FODC_V1.0_Linux_x64.zip | 0 |
+| v1.0.1 | FODC_V1.0_Windows_x64.zip | 0 |
+| v1.0.1 | FODC_V1.0_macOS_arm64.zip | 0 |
 
 ## Google Colab sessions by version
 
-Current version, **v1.0.0**: **3** sessions.
+Current version, **v1.0.1**: **0** sessions.
 
+| Earlier version | Sessions |
+|---|---|
+| v1.0.0 | 3 |
+| **All versions** | **3** |
 
 ## Zenodo and MATLAB File Exchange (totals to date)
 

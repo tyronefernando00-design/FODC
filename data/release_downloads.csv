@@ -1,6 +1,11 @@
 snapshot,release,asset,downloads
+2026-12-02,v1.0.1,colab_session.txt,0
+2026-12-02,v1.0.1,FODC_V1.0.1.mltbx,0
+2026-12-02,v1.0.1,FODC_V1.0_Linux_x64.zip,0
+2026-12-02,v1.0.1,FODC_V1.0_macOS_arm64.zip,0
+2026-12-02,v1.0.1,FODC_V1.0_Windows_x64.zip,0
 2026-12-02,v1.0.0,colab_session.txt,3
 2026-12-02,v1.0.0,FODC_V1.0.mltbx,3
-2026-12-02,v1.0.0,FODC_V1.0_Linux_x64.zip,1
+2026-12-02,v1.0.0,FODC_V1.0_Linux_x64.zip,2
 2026-12-02,v1.0.0,FODC_V1.0_macOS_arm64.zip,1
 2026-12-02,v1.0.0,FODC_V1.0_Windows_x64.zip,2
