@@ -1,7 +1,7 @@
 """Assemble a complete FODC download package for one platform.
 
 Usage (from the repository root, after the solver has been built):
-    python make_package.py <platform-label> <solver> <third-party-licences-dir>
+    python tools/make_package.py <platform-label> <solver> <third-party-licences-dir>
 
 <solver> is the solver folder made by PyInstaller (solver_src/dist/FODC_Solver, holding
 FODC_Solver[.exe] and _internal/), or the executable itself (e.g. bin/FODC_Solver), in which
@@ -20,10 +20,13 @@ import stat
 import zipfile
 
 VERSION = "V1.0"
-TOP_FILES = ["README.md", "USER_GUIDE.md", "USER_GUIDE.pdf", "LICENSE.txt",
-             "THIRD_PARTY_NOTICES.txt", "CHANGELOG.md", "CITATION.cff",
-             "CONTRIBUTING.md", "CONTRIBUTORS.md", "ROADMAP.md"]
-TOP_DIRS = ["matlab", "python", "docs", "evidence"]
+# Files placed at the top of the package (paths in the repository; the package keeps
+# them at its top level, as in V1.0).
+TOP_FILES = ["README.md", "USER_GUIDE.md", "docs/USER_GUIDE.pdf", "LICENSE.txt",
+             "docs/THIRD_PARTY_NOTICES.txt", "docs/CHANGELOG.md", "CITATION.cff",
+             ".github/CONTRIBUTING.md", "docs/CONTRIBUTORS.md", "ROADMAP.md"]
+TOP_DIRS = ["matlab", "python", "docs"]
+DOCS_AT_TOP = ("USER_GUIDE.pdf", "THIRD_PARTY_NOTICES.txt", "CHANGELOG.md", "CONTRIBUTORS.md")
 
 
 def main():
@@ -39,7 +42,8 @@ def main():
             shutil.copy2(f, stage)
     for d in TOP_DIRS:
         shutil.copytree(d, os.path.join(stage, d),
-                        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".pytest_cache", "*.egg-info", "build", "dist"))
+                        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".pytest_cache", "*.egg-info", "build", "dist",
+                                                      *(DOCS_AT_TOP if d == "docs" else ())))
     shutil.copytree("solver_src", os.path.join(stage, "solver_src"),
                     ignore=shutil.ignore_patterns("build", "dist", ".build_venv", "__pycache__", "*.pyc", "regression"))
     shutil.copy2(os.path.join("bin", "README.txt"), os.path.join(stage, "bin"))

@@ -17,7 +17,7 @@ mkdir -p "$OUT/matlab" "$OUT/bin"
     { echo "No FODC Solver in $ROOT/bin: run the build script first."; exit 1; }
 cp "$ROOT"/matlab/FODC.m "$ROOT"/matlab/FODC_demo.m "$ROOT"/matlab/FODC_acceptance_tests.m "$OUT/matlab/"
 for f in FODC_Solver FODC_Solver.exe; do [ -f "$ROOT/bin/$f" ] && cp "$ROOT/bin/$f" "$OUT/bin/"; done
-for f in README.md USER_GUIDE.md USER_GUIDE.pdf LICENSE.txt CITATION.cff THIRD_PARTY_NOTICES.txt CHANGELOG.md; do
+for f in README.md USER_GUIDE.md docs/USER_GUIDE.pdf LICENSE.txt CITATION.cff docs/THIRD_PARTY_NOTICES.txt docs/CHANGELOG.md; do
     [ -f "$ROOT/$f" ] && cp "$ROOT/$f" "$OUT/"
 done
 [ -d "$ROOT/THIRD_PARTY_LICENSES" ] && cp -R "$ROOT/THIRD_PARTY_LICENSES" "$OUT/"

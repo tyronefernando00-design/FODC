@@ -33,4 +33,4 @@ arithmetic: why every verdict remains a proof.>
 
 ## Raw results
 
-<Folder `evidence/<number>-<short-name>/` with the summaries, or "none".>
+<Folder `docs/evidence/<number>-<short-name>/` with the summaries, or "none".>

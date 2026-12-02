@@ -9,7 +9,7 @@ fits, open an issue and ask.
 and typo fixes, and new examples need no evidence file: open an issue or a pull request
 and that is enough. The detailed rules below apply to changes in how FODC computes.
 
-Good places to start: [`ROADMAP.md`](ROADMAP.md) lists what is planned and where help is
+Good places to start: [`ROADMAP.md`](../ROADMAP.md) lists what is planned and where help is
 wanted, and the issue templates make reporting a problem quick.
 
 ## Ways to contribute
@@ -39,8 +39,8 @@ A pull request should:
    description.
 5. **Update the documentation** (`USER_GUIDE.md`) if behaviour visible to users changes.
 6. **Credit yourself**: add your name and a one-line description of your contribution to
-   [`CONTRIBUTORS.md`](CONTRIBUTORS.md), and a line to the `Unreleased` section of
-   [`CHANGELOG.md`](CHANGELOG.md) ending with your name in brackets and a link to your
+   [`CONTRIBUTORS.md`](../docs/CONTRIBUTORS.md), and a line to the `Unreleased` section of
+   [`CHANGELOG.md`](../docs/CHANGELOG.md) ending with your name in brackets and a link to your
    evidence file, if there is one.
 
 Terminology: please use the term **standard observer** in code and documentation
@@ -54,8 +54,8 @@ the change.
 - **Bug fixes:** the test you add (to the test suite or `solver_src/regression/`) is the
   evidence; it then runs in every build.
 - **Speed, observer quality, new features and changes to certification:** commit an
-  evidence file with your change, `evidence/<pull-request-number>-<short-name>.md`,
-  written from [`evidence/TEMPLATE.md`](evidence/TEMPLATE.md), with any raw results in a
+  evidence file with your change, `docs/evidence/<pull-request-number>-<short-name>.md`,
+  written from [`evidence/TEMPLATE.md`](../docs/evidence/TEMPLATE.md), with any raw results in a
   folder of the same name. It becomes a permanent part of the repository, so the
   justification of every improvement stays with the code. Summarise it in the pull
   request description too.
@@ -105,7 +105,7 @@ continue such work in their own fork under the BSD 3-Clause licence.
 
 ## Licence of contributions
 
-FODC is released under the BSD 3-Clause licence ([`LICENSE.txt`](LICENSE.txt)). By
+FODC is released under the BSD 3-Clause licence ([`LICENSE.txt`](../LICENSE.txt)). By
 opening a pull request you agree that your contribution is licensed under the same
 licence. You keep the copyright in your own contribution; the existing copyright notices
 must not be removed or altered.
@@ -118,11 +118,11 @@ this licence (the Developer Certificate of Origin, https://developercertificate.
 
 Accepted contributions are credited in two places:
 
-- [`CONTRIBUTORS.md`](CONTRIBUTORS.md): name, contribution and the version it first
+- [`CONTRIBUTORS.md`](../docs/CONTRIBUTORS.md): name, contribution and the version it first
   appeared in;
-- [`CHANGELOG.md`](CHANGELOG.md): the release notes name the contributor of each change.
+- [`CHANGELOG.md`](../docs/CHANGELOG.md): the release notes name the contributor of each change.
 
-The software authorship in [`CITATION.cff`](CITATION.cff) remains with the creator of FODC.
+The software authorship in [`CITATION.cff`](../CITATION.cff) remains with the creator of FODC.
 
 If you use FODC in published work, please cite the papers listed in the
 [README](README.md#how-to-cite).

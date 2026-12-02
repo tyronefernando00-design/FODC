@@ -116,7 +116,7 @@ jobs:
         run: python collect_licenses.py dist
       - name: Assemble complete package
         working-directory: .
-        run: python make_package.py ${{ matrix.label }} solver_src/dist/FODC_Solver solver_src/dist/THIRD_PARTY_LICENSES
+        run: python tools/make_package.py ${{ matrix.label }} solver_src/dist/FODC_Solver solver_src/dist/THIRD_PARTY_LICENSES
       - name: Upload package
         uses: actions/upload-artifact@v4
         with:

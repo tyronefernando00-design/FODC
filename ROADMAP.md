@@ -2,7 +2,7 @@
 
 Where FODC is heading, and where help is welcome. Items marked **help wanted** are good
 places to start; open an issue to discuss before starting larger work (see
-[`CONTRIBUTING.md`](CONTRIBUTING.md)).
+[`CONTRIBUTING.md`](.github/CONTRIBUTING.md)).
 
 ## V1.0: first public release
 

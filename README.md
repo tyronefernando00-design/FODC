@@ -75,10 +75,10 @@ If you extend or build on FODC, please cite these papers as well as the software
 ## Contributing
 
 Contributions are welcome: bug reports, difficult examples, documentation, speed-ups and
-new features. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to propose a change and
+new features. See [`CONTRIBUTING.md`](.github/CONTRIBUTING.md) for how to propose a change and
 [`ROADMAP.md`](ROADMAP.md) for what is planned and where help is wanted; every change is
 reviewed before it is merged, and contributors are credited in
-[`CONTRIBUTORS.md`](CONTRIBUTORS.md) and the [`CHANGELOG.md`](CHANGELOG.md).
+[`CONTRIBUTORS.md`](docs/CONTRIBUTORS.md) and the [`CHANGELOG.md`](docs/CHANGELOG.md).
 
 ## Author
 
@@ -97,6 +97,6 @@ results it implements are those of the papers listed above.
 
 ## Licence
 
-BSD 3-Clause; see [`LICENSE.txt`](LICENSE.txt). FODC Solver bundles open-source components under their own licences; see [`THIRD_PARTY_NOTICES.txt`](THIRD_PARTY_NOTICES.txt).
+BSD 3-Clause; see [`LICENSE.txt`](LICENSE.txt). FODC Solver bundles open-source components under their own licences; see [`THIRD_PARTY_NOTICES.txt`](docs/THIRD_PARTY_NOTICES.txt).
 
 FODC is not affiliated with or endorsed by The MathWorks, Inc.
