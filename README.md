@@ -45,8 +45,6 @@ Intel Macs and other computers can build the solver from `solver_src/` (see the 
 
 See **[USER_GUIDE.md](USER_GUIDE.md)** for installation, output, options and troubleshooting. To check an installation, run `FODC_acceptance_tests`, which uses 24 reference systems.
 
-**Questions, examples and research discussion:** [FODC Discussions](https://github.com/tyronefernando00-design/FODC/discussions)
-
 **From Python (preview).** The same solver can be used from Python; see [`python/README.md`](python/README.md). To try FODC without installing anything, use the Colab notebook (button at the top).
 
 ```python
@@ -54,6 +52,8 @@ import fodc
 res  = fodc.design(A, B, C, L)                 # same certified result as FODC.m
 res2 = res.redesign([-1+1j, -1-1j, -2, -3])
 ```
+
+**Questions, examples and research discussion:** [FODC Discussions](https://github.com/tyronefernando00-design/FODC/discussions)
 
 ## Contents
 
