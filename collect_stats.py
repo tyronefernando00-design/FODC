@@ -162,6 +162,16 @@ if latest:
 else:
     L.append('No published release yet.')
 L.append('')
+L.append('## Google Colab sessions (total to date)\n')
+colab_rows = sorted((rel, n) for (rel, a), (_, n) in latest.items() if a == COLAB_ASSET)
+if colab_rows:
+    L.append('| Counted through release | Sessions |\n|---|---|')
+    for rel, n in colab_rows:
+        L.append(f'| {rel} | {n} |')
+    L.append(f'| **Total** | **{colab_sessions}** |')
+else:
+    L.append('Counting starts when the first release with `colab_session.txt` is published.')
+L.append('')
 L.append('## Zenodo and MATLAB File Exchange (totals to date)\n')
 if ext_latest:
     L.append('| Source | Count | Value | As of |\n|---|---|---|---|')
