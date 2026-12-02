@@ -26,7 +26,7 @@ REPO = args[0] if args else 'tyronefernando00-design/FODC'
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, 'data')
 TODAY = dt.date.today().isoformat()
-START = '2026-12-07'          # public release of FODC V1.0; earlier days are not counted
+START = '2026-12-02'          # public release of FODC V1.0; earlier days are not counted
 
 
 def gh(path):
