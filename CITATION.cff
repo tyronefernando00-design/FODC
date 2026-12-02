@@ -3,8 +3,10 @@ message: "If you use FODC in published work, please cite the software and the pa
 title: "FODC: Functional Observer Design Calculator"
 abstract: "Certified minimum-order functional observers for linear time-invariant systems, computed exactly."
 version: "1.0.0"
-date-released: 2026-12-07
+date-released: 2026-12-02
+doi: "10.5281/zenodo.24741680"
 license: BSD-3-Clause
+repository-code: "https://github.com/tyronefernando00-design/FODC"
 authors:
   - family-names: Fernando
     given-names: Tyrone
