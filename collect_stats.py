@@ -116,7 +116,14 @@ wk = sorted(weeks)[-26:]
 latest = {}
 for r in downloads:
     latest[(r['release'], r['asset'])] = (r['snapshot'], int(r['downloads']))
-total_dl = sum(v[1] for v in latest.values())
+COLAB_ASSET = 'colab_session.txt'   # tiny file the Colab notebook downloads once per session
+total_dl = sum(v[1] for (rel, a), v in latest.items() if a != COLAB_ASSET)
+colab_sessions = sum(v[1] for (rel, a), v in latest.items() if a == COLAB_ASSET)
+# Badge data for the README (shields.io endpoint): package downloads only, not Colab sessions.
+json.dump({'schemaVersion': 1, 'label': 'downloads', 'message': str(total_dl), 'color': 'blue'},
+          open(os.path.join(HERE, 'badge_downloads.json'), 'w'))
+json.dump({'schemaVersion': 1, 'label': 'Colab sessions', 'message': str(colab_sessions), 'color': 'orange'},
+          open(os.path.join(HERE, 'badge_colab.json'), 'w'))
 tot_views = sum(int(r['count']) for r in views)
 tot_clones = sum(int(r['count']) for r in clones)
 first = START
@@ -128,8 +135,9 @@ L.append('# FODC usage statistics\n')
 L.append(f'Updated weekly from GitHub. Last update: **{TODAY}**. Data since {first}.\n')
 L.append('| Since ' + first + ' | |\n|---|---|')
 L.append(f'| Page views | {tot_views} |')
-L.append(f'| Repository clones (includes each Google Colab session) | {tot_clones} |')
-L.append(f'| Release downloads (GitHub) | {total_dl} |')
+L.append(f'| Repository clones (includes Colab sessions and automatic builds) | {tot_clones} |')
+L.append(f'| Release downloads (GitHub, packages) | {total_dl} |')
+L.append(f'| Google Colab sessions | {colab_sessions} |')
 for (src, metric), (when, v) in sorted(ext_latest.items()):
     L.append(f'| {src} {metric} (to {when}) | {v} |')
 L.append('')
@@ -149,7 +157,8 @@ L.append('## Release downloads (total to date)\n')
 if latest:
     L.append('| Release | File | Downloads |\n|---|---|---|')
     for (rel, asset), (_, n) in sorted(latest.items()):
-        L.append(f'| {rel} | {asset} | {n} |')
+        if asset != COLAB_ASSET:
+            L.append(f'| {rel} | {asset} | {n} |')
 else:
     L.append('No published release yet.')
 L.append('')
@@ -178,8 +187,10 @@ else:
     L.append('No page views recorded in the last 14 days.')
 L.append('')
 L.append('Unique visitors are counted by GitHub per day, so weekly figures are sums of daily '
-         'counts. Colab does not report usage; each Colab session downloads FODC from GitHub, '
-         'so it appears among the clones (as do FODC\'s own automatic builds on GitHub). '
+         'counts. Colab sessions are counted by a small file, `colab_session.txt`, that the Colab '
+         'notebook downloads from the latest release when its setup cell runs (no personal data). '
+         'Each session also clones the repository, so it appears among the clones too, as do '
+         'FODC\'s own automatic builds on GitHub. '
          'Full data: [`data/`](data/).')
 open(os.path.join(HERE, 'STATS.md'), 'w').write('\n'.join(L) + '\n')
-print(f'STATS.md updated: {tot_views} views, {tot_clones} clones, {total_dl} downloads since {first}.')
+print(f'STATS.md updated: {tot_views} views, {tot_clones} clones, {total_dl} downloads, {colab_sessions} Colab sessions since {first}.')
