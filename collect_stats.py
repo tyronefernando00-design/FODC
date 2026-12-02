@@ -120,7 +120,9 @@ latest = {}
 for r in downloads:
     latest[(r['release'], r['asset'])] = (r['snapshot'], int(r['downloads']))
 COLAB_ASSET = 'colab_session.txt'   # tiny file the Colab notebook downloads once per session
-total_dl = sum(v[1] for (rel, a), v in latest.items() if a != COLAB_ASSET)
+# Package downloads: the platform zips. The .mltbx (MATLAB toolbox without the solver) is left out
+# of the total: its users then download a zip through FODC_install, and File Exchange fetches it too.
+total_dl = sum(v[1] for (rel, a), v in latest.items() if a != COLAB_ASSET and not a.endswith('.mltbx'))
 colab_sessions = sum(v[1] for (rel, a), v in latest.items() if a == COLAB_ASSET)
 # Badge data for the README (shields.io endpoint): package downloads only, not Colab sessions.
 json.dump({'schemaVersion': 1, 'label': 'downloads', 'message': str(total_dl), 'color': 'blue'},
@@ -161,7 +163,8 @@ if latest:
     L.append('| Release | File | Downloads |\n|---|---|---|')
     for (rel, asset), (_, n) in sorted(latest.items()):
         if asset != COLAB_ASSET:
-            L.append(f'| {rel} | {asset} | {n} |')
+            note = ' (MATLAB toolbox; not in the total)' if asset.endswith('.mltbx') else ''
+            L.append(f'| {rel} | {asset}{note} | {n} |')
 else:
     L.append('No published release yet.')
 L.append('')
