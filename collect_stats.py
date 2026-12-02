@@ -184,9 +184,11 @@ else:
 L.append('')
 L.append('## Zenodo and MATLAB File Exchange (totals to date)\n')
 if ext_latest:
-    L.append('| Source | Count | Value | As of |\n|---|---|---|---|')
-    for (src, metric), (when, v) in sorted(ext_latest.items()):
-        L.append(f'| {src} | {metric} | {v} | {when} |')
+    L.append('| Site | Views | Downloads | As of |\n|---|---|---|---|')
+    for src in sorted({k[0] for k in ext_latest}):
+        v = ext_latest.get((src, 'views')); d = ext_latest.get((src, 'downloads'))
+        when = max(x[0] for x in (v, d) if x)
+        L.append(f"| {src} | {v[1] if v else '–'} | {d[1] if d else '–'} | {when} |")
 else:
     L.append('Not recorded yet.')
 L.append('')
