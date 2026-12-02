@@ -37,6 +37,8 @@ R2 = FODC(R,'Poles',[-1+1i -1-1i -2 -3]);    % redesign exactly at your poles
 
 **Downloads:** [latest release](https://github.com/tyronefernando00-design/FODC/releases/latest), for macOS on Apple silicon (M1 or later; not Intel Macs), Windows x64 and Linux x64. Other computers can build the solver from `solver_src/` (see the user guide, §12).
 
+**Questions, examples and research discussion:** [FODC Discussions](https://github.com/tyronefernando00-design/FODC/discussions)
+
 See **[USER_GUIDE.md](USER_GUIDE.md)** for installation, output, options and troubleshooting. To check an installation, run `FODC_acceptance_tests`, which uses 24 reference systems.
 
 **From Python (preview).** The same solver can be used from Python; see [`python/README.md`](python/README.md). To try FODC without installing anything, use the Colab notebook (button at the top).
