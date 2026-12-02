@@ -7,13 +7,13 @@ Updated weekly from GitHub. Last update: **2026-12-02**. Data since 2026-12-07.
 | Page views | 0 |
 | Repository clones (includes Colab sessions and automatic builds) | 0 |
 | Release downloads (GitHub, packages) | 0 |
-| Google Colab sessions | 0 |
+| Google Colab sessions (all versions) | 0 |
 
 ## Release downloads (total to date)
 
 No published release yet.
 
-## Google Colab sessions (total to date)
+## Google Colab sessions by version
 
 Counting starts when the first release with `colab_session.txt` is published.
 

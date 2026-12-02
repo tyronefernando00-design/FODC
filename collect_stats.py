@@ -81,9 +81,12 @@ paths = append_snapshot('popular_pages.csv',
                           'uniques': p['uniques']} for p in gh('traffic/popular/paths')],
                         ['snapshot', 'path', 'count', 'uniques'])
 dl_now = []
+current = None          # the latest published (non-draft, non-prerelease) release
 for rel in gh('releases'):
     if rel.get('draft'):
         continue
+    if not rel.get('prerelease') and (current is None or rel['published_at'] > current[1]):
+        current = (rel['tag_name'], rel['published_at'])
     for a in rel.get('assets', []):
         dl_now.append({'snapshot': TODAY, 'release': rel['tag_name'], 'asset': a['name'],
                        'downloads': a['download_count']})
@@ -137,7 +140,7 @@ L.append('| Since ' + first + ' | |\n|---|---|')
 L.append(f'| Page views | {tot_views} |')
 L.append(f'| Repository clones (includes Colab sessions and automatic builds) | {tot_clones} |')
 L.append(f'| Release downloads (GitHub, packages) | {total_dl} |')
-L.append(f'| Google Colab sessions | {colab_sessions} |')
+L.append(f'| Google Colab sessions (all versions) | {colab_sessions} |')
 for (src, metric), (when, v) in sorted(ext_latest.items()):
     L.append(f'| {src} {metric} (to {when}) | {v} |')
 L.append('')
@@ -162,13 +165,20 @@ if latest:
 else:
     L.append('No published release yet.')
 L.append('')
-L.append('## Google Colab sessions (total to date)\n')
-colab_rows = sorted((rel, n) for (rel, a), (_, n) in latest.items() if a == COLAB_ASSET)
-if colab_rows:
-    L.append('| Counted through release | Sessions |\n|---|---|')
-    for rel, n in colab_rows:
-        L.append(f'| {rel} | {n} |')
-    L.append(f'| **Total** | **{colab_sessions}** |')
+L.append('## Google Colab sessions by version\n')
+colab_rows = {rel: n for (rel, a), (_, n) in latest.items() if a == COLAB_ASSET}
+cur = current[0] if current else None
+if cur in colab_rows:
+    L.append(f'Current version, **{cur}**: **{colab_rows[cur]}** sessions.\n')
+    earlier = sorted(r for r in colab_rows if r != cur)
+    if earlier:
+        L.append('| Earlier version | Sessions |\n|---|---|')
+        for rel in earlier:
+            L.append(f'| {rel} | {colab_rows[rel]} |')
+        L.append(f'| **All versions** | **{colab_sessions}** |')
+elif cur:
+    L.append(f'The current version, {cur}, has no `colab_session.txt` attached, so its Colab '
+             'sessions are not being counted. Attach the file to the release to resume counting.')
 else:
     L.append('Counting starts when the first release with `colab_session.txt` is published.')
 L.append('')
