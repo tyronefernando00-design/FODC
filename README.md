@@ -4,7 +4,7 @@
 
 *Certified minimum-order functional observers, computed exactly.*
 
-<p>Try FODC in your browser, nothing to install:&nbsp;&nbsp;<a href="https://colab.research.google.com/github/tyronefernando00-design/FODC/blob/main/python/examples/FODC_Colab.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab" height="50" align="absmiddle"></a></p>
+<p>Try FODC in your browser, nothing to install:&nbsp;&nbsp;<a href="https://colab.research.google.com/github/tyronefernando00-design/FODC/blob/main/python/examples/FODC_Colab.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab" height="50" align="absmiddle"></a>&nbsp;&nbsp;&nbsp;&nbsp;or install it in MATLAB:&nbsp;&nbsp;<a href="https://www.mathworks.com/matlabcentral/fileexchange/185350-fodc"><img src="https://www.mathworks.com/matlabcentral/images/matlab-file-exchange.svg" alt="View FODC on File Exchange" height="50" align="absmiddle"></a></p>
 
 [![Latest release](https://img.shields.io/github/v/release/tyronefernando00-design/FODC?label=release)](https://github.com/tyronefernando00-design/FODC/releases/latest)
 [![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Ftyronefernando00-design%2FFODC%2Fstats%2Fbadge_downloads.json)](https://github.com/tyronefernando00-design/FODC/blob/stats/STATS.md)
@@ -22,7 +22,7 @@ Given a linear system ẋ = Ax + Bu, y = Cx, and a functional z = Lx to estimate
 FODC can be used in three ways:
 
 - **In your browser**, with nothing to install: the Colab notebook (button above).
-- **In MATLAB on your computer**: **`FODC.m`**, the MATLAB calculator you call, with **FODC Solver**, a standalone exact solver included in the download. Python is not needed.
+- **In MATLAB on your computer**: **`FODC.m`**, the MATLAB calculator you call, with **FODC Solver**, a standalone exact solver included in the download. Python is not needed. You can also install FODC from MATLAB Add-Ons (search "FODC") or [File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185350-fodc); the first run then offers to download FODC Solver.
 - **In Python on your computer**: the `fodc` package, which uses the same solver and gives the same certified results (see below).
 
 ## Quick start
