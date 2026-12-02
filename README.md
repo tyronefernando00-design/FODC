@@ -35,7 +35,13 @@ R  = FODC(A,B,C,L);                          % certify q_min and design the obse
 R2 = FODC(R,'Poles',[-1+1i -1-1i -2 -3]);    % redesign exactly at your poles
 ```
 
-**Downloads:** [latest release](https://github.com/tyronefernando00-design/FODC/releases/latest), for macOS on Apple silicon (M1 or later; not Intel Macs), Windows x64 and Linux x64. Other computers can build the solver from `solver_src/` (see the user guide, §12).
+**Download** (MATLAB and Python, with FODC Solver included):
+
+| Windows | macOS | Linux |
+|:---:|:---:|:---:|
+| [**FODC for Windows**](https://github.com/tyronefernando00-design/FODC/releases/latest/download/FODC_V1.0_Windows_x64.zip)<br>x64, about 70 MB | [**FODC for macOS**](https://github.com/tyronefernando00-design/FODC/releases/latest/download/FODC_V1.0_macOS_arm64.zip)<br>Apple silicon (M1 or later), about 70 MB | [**FODC for Linux**](https://github.com/tyronefernando00-design/FODC/releases/latest/download/FODC_V1.0_Linux_x64.zip)<br>x64, about 110 MB |
+
+Intel Macs and other computers can build the solver from `solver_src/` (see the user guide, §12). All files and release notes: [latest release](https://github.com/tyronefernando00-design/FODC/releases/latest).
 
 **Questions, examples and research discussion:** [FODC Discussions](https://github.com/tyronefernando00-design/FODC/discussions)
 
