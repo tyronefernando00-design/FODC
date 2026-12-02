@@ -119,6 +119,13 @@ if ispc
 else
     [st,msg] = system(sprintf('mv "%s" "%s"',newBin,binDir));   % keeps the symbolic links
     ok = (st == 0);
+    if ~ok
+        % Some folders cannot hold symbolic links (for example MATLAB Drive in MATLAB Online).
+        % Copy the files the links point to instead.
+        if exist(binDir,'dir'); rmdir(binDir,'s'); end
+        [st,msg] = system(sprintf('cp -RL "%s" "%s"',newBin,binDir));
+        ok = (st == 0);
+    end
 end
 if ~ok; error('FODC:Install','Could not install FODC Solver in %s:\n%s',binDir,msg); end
 if ismac

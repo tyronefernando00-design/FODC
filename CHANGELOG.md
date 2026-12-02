@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (for V1.0.1)
+
+- **MATLAB Online.** `FODC_install` now also installs FODC Solver where symbolic links cannot be created, such as MATLAB Drive in MATLAB Online: it copies the library files the links point to. Tested in MATLAB Online, where the solver's self-test passes.
+
 ## V1.0 (first public release)
 
 Based on internal development version V5.26.
