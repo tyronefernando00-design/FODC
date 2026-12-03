@@ -4,32 +4,51 @@ Updated weekly from GitHub. Last update: **2026-12-03**. Data since 2026-12-02.
 
 | Since 2026-12-02 | |
 |---|---|
-| Page views | 0 |
-| Repository clones (includes Colab sessions and automatic builds) | 0 |
-| Release downloads (GitHub, packages) | 9 |
-| Google Colab sessions (all versions) | 5 |
+| Page views | 158 |
+| Repository clones (includes Colab sessions and automatic builds) | 52 |
+| Release downloads (GitHub, packages) | 23 |
+| Google Colab sessions (all versions) | 8 |
+
+## Weekly views and clones
+
+```mermaid
+xychart-beta
+    title "Page views per week"
+    x-axis ["W49"]
+    y-axis "views"
+    bar [158]
+```
+
+| Week | Views | Unique visitors (sum of daily) | Clones | Unique cloners (sum of daily) |
+|---|---|---|---|---|
+| 2026-W49 | 158 | 7 | 52 | 24 |
 
 ## Release downloads (total to date)
 
 | Release | File | Downloads |
 |---|---|---|
 | v1.0.0 | FODC_V1.0.mltbx (MATLAB toolbox; not in the total) | 3 |
-| v1.0.0 | FODC_V1.0_Linux_x64.zip | 3 |
-| v1.0.0 | FODC_V1.0_Windows_x64.zip | 2 |
+| v1.0.0 | FODC_V1.0_Linux_x64.zip | 4 |
+| v1.0.0 | FODC_V1.0_Windows_x64.zip | 6 |
 | v1.0.0 | FODC_V1.0_macOS_arm64.zip | 1 |
 | v1.0.1 | FODC_V1.0.1.mltbx (MATLAB toolbox; not in the total) | 3 |
 | v1.0.1 | FODC_V1.0_Linux_x64.zip | 1 |
-| v1.0.1 | FODC_V1.0_Windows_x64.zip | 1 |
+| v1.0.1 | FODC_V1.0_Windows_x64.zip | 2 |
 | v1.0.1 | FODC_V1.0_macOS_arm64.zip | 1 |
+| v1.0.3 | FODC_V1.0.3.mltbx (MATLAB toolbox; not in the total) | 3 |
+| v1.0.3 | FODC_V1.0_Linux_x64.zip | 2 |
+| v1.0.3 | FODC_V1.0_Windows_x64.zip | 3 |
+| v1.0.3 | FODC_V1.0_macOS_arm64.zip | 3 |
 
 ## Google Colab sessions by version
 
-Current version, **v1.0.1**: **2** sessions.
+Current version, **v1.0.3**: **3** sessions.
 
 | Earlier version | Sessions |
 |---|---|
 | v1.0.0 | 3 |
-| **All versions** | **5** |
+| v1.0.1 | 2 |
+| **All versions** | **8** |
 
 ## Zenodo and MATLAB File Exchange (totals to date)
 
@@ -39,21 +58,21 @@ Not recorded yet.
 
 | Site | Views | Unique visitors |
 |---|---|---|
-| github.com | 4 | 1 |
+| github.com | 6 | 2 |
 
 ## Most viewed pages (last 14 days)
 
 | Page | Views | Unique visitors |
 |---|---|---|
-| `/tyronefernando00-design/FODC/tree/main` | 14 | 1 |
+| `/tyronefernando00-design/FODC` | 66 | 6 |
+| `/tyronefernando00-design/FODC/blob/stats/STATS.md` | 26 | 2 |
+| `/tyronefernando00-design/FODC/tree/main` | 17 | 2 |
+| `/tyronefernando00-design/FODC/tree/stats` | 14 | 2 |
+| `/tyronefernando00-design/FODC/discussions` | 13 | 4 |
 | `/tyronefernando00-design/FODC/blob/main/ROADMAP.md` | 12 | 1 |
-| `/tyronefernando00-design/FODC` | 11 | 1 |
+| `/tyronefernando00-design/FODC/releases` | 9 | 1 |
+| `/tyronefernando00-design/FODC/discussions/3` | 5 | 3 |
 | `/tyronefernando00-design/FODC/blob/main/README.md` | 5 | 1 |
-| `/tyronefernando00-design/FODC/blob/main/USER_GUIDE.md` | 4 | 1 |
-| `/tyronefernando00-design/FODC/releases` | 4 | 1 |
-| `/tyronefernando00-design/FODC/commits/main` | 3 | 1 |
-| `/tyronefernando00-design/FODC/releases/edit/untagged-a9a1c7cb0efd4206a078` | 2 | 1 |
-| `/tyronefernando00-design/FODC/blame/main/USER_GUIDE.md` | 1 | 1 |
-| `/tyronefernando00-design/FODC/blob/main/CHANGELOG.md` | 1 | 1 |
+| `/tyronefernando00-design/FODC/blob/main/USER_GUIDE.md` | 5 | 1 |
 
 Unique visitors are counted by GitHub per day, so weekly figures are sums of daily counts. Colab sessions are counted by a small file, `colab_session.txt`, that the Colab notebook downloads from the latest release when its setup cell runs (no personal data). Each session also clones the repository, so it appears among the clones too, as do FODC's own automatic builds on GitHub. Full data: [`data/`](data/).
