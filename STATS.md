@@ -54,7 +54,9 @@ Current version, **v1.0.3**: **3** sessions.
 
 Not recorded yet.
 
-## Where visitors came from (last 14 days)
+## Links from other sites (last 14 days)
+
+Visitors who arrived by clicking a link on another website. Visitors who type the address, use a bookmark or follow a link in an email are not listed here; all visitors are counted in the weekly table above.
 
 | Site | Views | Unique visitors |
 |---|---|---|

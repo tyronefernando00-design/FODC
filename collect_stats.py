@@ -195,7 +195,8 @@ if ext_latest:
 else:
     L.append('Not recorded yet.')
 L.append('')
-L.append('## Where visitors came from (last 14 days)\n')
+L.append('## Links from other sites (last 14 days)\n')
+L.append('Visitors who arrived by clicking a link on another website. Visitors who type the address, use a bookmark or follow a link in an email are not listed here; all visitors are counted in the weekly table above.\n')
 if last_refs:
     L.append('| Site | Views | Unique visitors |\n|---|---|---|')
     for r in last_refs:
