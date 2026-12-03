@@ -65,6 +65,7 @@ The theory is in the papers listed in §14.
 2. In MATLAB, run:
    ```matlab
    addpath('/full/path/to/FODC_V1.0_Windows_x64/matlab')   % the folder that contains FODC.m
+   which FODC               % check: shows where FODC.m is
    savepath                 % optional: keep it for future sessions
    FODC('version')          % check the installation
    ```

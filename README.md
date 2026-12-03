@@ -29,6 +29,7 @@ FODC can be used in three ways:
 
 ```matlab
 addpath('/path/to/FODC_V1.0_Windows_x64/matlab')   % the folder that contains FODC.m
+which FODC                                          % check: shows where FODC.m is
 A = [0 1 0 0 0; 0 0 1 0 0; 0 0 0 1 0; 0 0 0 0 1; -1 -2 -3 -2 -1];
 B = [0; 0; 0; 0; 1];  C = [1 0 0 0 0];  L = [0 0 1 0 0];
 R  = FODC(A,B,C,L);                          % certify q_min and design the observer
