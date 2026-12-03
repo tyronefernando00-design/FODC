@@ -27,23 +27,30 @@ FODC can be used in three ways:
 
 ## Quick start
 
-```matlab
-FODC_setup          % once, from the matlab folder of the download: puts FODC on the path
-A = [0 1 0 0 0; 0 0 1 0 0; 0 0 0 1 0; 0 0 0 0 1; -1 -2 -3 -2 -1];
-B = [0; 0; 0; 0; 1];  C = [1 0 0 0 0];  L = [0 0 1 0 0];
-R  = FODC(A,B,C,L);                          % certify q_min and design the observer
-R2 = FODC(R,'Poles',[-1+1i -1-1i -2 -3]);    % redesign exactly at your poles
-```
+1. **Download** FODC for your computer (MATLAB and Python, with FODC Solver included):
 
-**First time:** unzip the download and move the folder to where you want to keep it (for example Documents). Then, in MATLAB's Current Folder panel, open the `matlab` folder of your download (the one that contains `FODC.m`; on Windows, "Extract All" may add one more folder level), then double-click `FODC_setup.m` and press *Run*. It puts FODC on the MATLAB path for good; no path needs to be typed. If you move the folder later, run `FODC_setup` again. Not needed if you installed FODC from MATLAB Add-Ons.
+   | Windows | macOS | Linux |
+   |:---:|:---:|:---:|
+   | [**FODC for Windows**](https://github.com/tyronefernando00-design/FODC/releases/latest/download/FODC_V1.0_Windows_x64.zip)<br>x64, about 70 MB | [**FODC for macOS**](https://github.com/tyronefernando00-design/FODC/releases/latest/download/FODC_V1.0_macOS_arm64.zip)<br>Apple silicon (M1 or later), about 70 MB | [**FODC for Linux**](https://github.com/tyronefernando00-design/FODC/releases/latest/download/FODC_V1.0_Linux_x64.zip)<br>x64, about 110 MB |
 
-**Download** (MATLAB and Python, with FODC Solver included):
+   Intel Macs and other computers can build the solver from `solver_src/` (see the user guide, §12). All files and release notes: [latest release](https://github.com/tyronefernando00-design/FODC/releases/latest).
 
-| Windows | macOS | Linux |
-|:---:|:---:|:---:|
-| [**FODC for Windows**](https://github.com/tyronefernando00-design/FODC/releases/latest/download/FODC_V1.0_Windows_x64.zip)<br>x64, about 70 MB | [**FODC for macOS**](https://github.com/tyronefernando00-design/FODC/releases/latest/download/FODC_V1.0_macOS_arm64.zip)<br>Apple silicon (M1 or later), about 70 MB | [**FODC for Linux**](https://github.com/tyronefernando00-design/FODC/releases/latest/download/FODC_V1.0_Linux_x64.zip)<br>x64, about 110 MB |
+2. **Unzip it and move the folder** to where you want to keep it, for example Documents.
 
-Intel Macs and other computers can build the solver from `solver_src/` (see the user guide, §12). All files and release notes: [latest release](https://github.com/tyronefernando00-design/FODC/releases/latest).
+3. **In MATLAB, run `FODC_setup` once.** In the Current Folder panel, open the `matlab` folder inside the FODC folder (on Windows, "Extract All" may add one more folder level), double-click `FODC_setup.m` and press *Run*, or type `FODC_setup` in the Command Window. It puts FODC on the MATLAB path for good; no path needs to be typed. If you move the FODC folder later, run `FODC_setup` again.
+
+4. **Try it** in the MATLAB Command Window:
+
+   ```matlab
+   A = [0 1 0 0 0; 0 0 1 0 0; 0 0 0 1 0; 0 0 0 0 1; -1 -2 -3 -2 -1];
+   B = [0; 0; 0; 0; 1];  C = [1 0 0 0 0];  L = [0 0 1 0 0];
+   R  = FODC(A,B,C,L);                          % certify q_min and design the observer
+   R2 = FODC(R,'Poles',[-1+1i -1-1i -2 -3]);    % redesign exactly at your poles
+   ```
+
+   or run `FODC_demo`.
+
+Installed FODC from MATLAB Add-Ons or File Exchange instead? Then skip steps 1–3: the first run offers to download FODC Solver.
 
 See **[USER_GUIDE.md](USER_GUIDE.md)** for installation, output, options and troubleshooting. To check an installation, run `FODC_acceptance_tests`, which uses 24 reference systems.
 
