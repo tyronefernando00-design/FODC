@@ -64,10 +64,12 @@ The theory is in the papers listed in §14.
    ```
 2. In MATLAB, run:
    ```matlab
-   addpath('/full/path/to/FODC_V1.0/matlab')
+   addpath('/full/path/to/FODC_V1.0_Windows_x64/matlab')   % the folder that contains FODC.m
    savepath                 % optional: keep it for future sessions
    FODC('version')          % check the installation
    ```
+   Use the name of your download (`FODC_V1.0_Windows_x64`, `FODC_V1.0_macOS_arm64` or `FODC_V1.0_Linux_x64`). On Windows, "Extract All" may add one more folder level, for example `E:\FODC\FODC_V1.0_Windows_x64\FODC_V1.0_Windows_x64\matlab`. The simplest way: in MATLAB's Current Folder panel, open the folder that contains `FODC.m` and run `addpath(pwd)`.
+
    If an older version of FODC is also on your MATLAB path, remove it with `rmpath`. `which FODC -all` should list only the V1.0 copy.
 3. **macOS:** remove the download block from the FODC folder once, in Terminal (otherwise macOS may report that "FODC_Solver cannot be opened", or keep checking its libraries):
    ```

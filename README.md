@@ -28,12 +28,14 @@ FODC can be used in three ways:
 ## Quick start
 
 ```matlab
-addpath('/path/to/FODC_V1.0/matlab')
+addpath('/path/to/FODC_V1.0_Windows_x64/matlab')   % the folder that contains FODC.m
 A = [0 1 0 0 0; 0 0 1 0 0; 0 0 0 1 0; 0 0 0 0 1; -1 -2 -3 -2 -1];
 B = [0; 0; 0; 0; 1];  C = [1 0 0 0 0];  L = [0 0 1 0 0];
 R  = FODC(A,B,C,L);                          % certify q_min and design the observer
 R2 = FODC(R,'Poles',[-1+1i -1-1i -2 -3]);    % redesign exactly at your poles
 ```
+
+In `addpath`, use the folder of your download that contains `FODC.m` (`…_Windows_x64`, `…_macOS_arm64` or `…_Linux_x64`; on Windows, "Extract All" may add one more folder level). Simplest: open that folder in MATLAB's Current Folder panel and run `addpath(pwd)`.
 
 **Download** (MATLAB and Python, with FODC Solver included):
 
