@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **`FODC_setup`** keeps FODC on the path also where MATLAB's own path file cannot be written (common on Windows, where MATLAB is installed in Program Files): it then adds one `addpath` line to the user's `startup.m` in their MATLAB folder, which needs no administrator rights. A line added for an earlier location is replaced.
+
 ## V1.0.3 (3 Dec 2026)
 
 The V1.0.2 release on GitHub was published without its files; V1.0.3 contains the same changes, with the files.
