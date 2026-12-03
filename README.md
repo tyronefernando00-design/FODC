@@ -37,7 +37,7 @@ FODC can be used in three ways:
 
 2. **Unzip it and move the folder** to where you want to keep it, for example Documents.
 
-3. **Inside MATLAB, run `FODC_setup.m` once**, from the `matlab` folder of the download (double-click it and press *Run*, or type `FODC_setup`). FODC then works from any folder, every time you start MATLAB. If you move the FODC folder later, run it again.
+3. **Inside MATLAB, change directory to the `matlab` folder** in the downloaded folder (for example `C:\Users\<name>\Documents\FODC_V1.0_Windows_x64\matlab`) and then, at the MATLAB command prompt, type `FODC_setup`. Thereafter FODC works from any folder, every time you start MATLAB. If you move the FODC folder later, run `FODC_setup` again.
 
 4. **Try it** in the MATLAB Command Window:
 
