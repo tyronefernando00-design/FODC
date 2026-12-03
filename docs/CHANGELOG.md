@@ -1,5 +1,9 @@
 # Changelog
 
+## V1.0.3 (3 Dec 2026)
+
+The V1.0.2 release on GitHub was published without its files; V1.0.3 contains the same changes, with the files.
+
 ## V1.0.2 (3 Dec 2026)
 
 FODC Solver and the computed results are unchanged from V1.0.
