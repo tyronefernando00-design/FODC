@@ -52,7 +52,7 @@ The theory is in the papers listed in §14.
 
 ## 3. Installation
 
-1. Unzip the release anywhere, and keep its layout. The folder is named after the platform
+1. Unzip the release and move the folder to where you want to keep it (for example Documents; not Downloads, if you tidy that folder), and keep its layout. The folder is named after the platform
    (`FODC_V1.0_macOS_arm64`, `FODC_V1.0_Windows_x64` or `FODC_V1.0_Linux_x64`); below it is called `FODC_V1.0`:
    ```
    FODC_V1.0/
@@ -62,7 +62,7 @@ The theory is in the papers listed in §14.
      README.md, USER_GUIDE.md, LICENSE.txt, CITATION.cff,
      THIRD_PARTY_NOTICES.txt, CHANGELOG.md
    ```
-2. **Run `FODC_setup` once.** In MATLAB's Current Folder panel, open the `matlab` folder of the download (the folder that contains `FODC.m`), then double-click `FODC_setup.m` and press *Run*, or type `FODC_setup`. No path needs to be typed. It adds the folder to the MATLAB path and saves it for future sessions, removes any other copy of FODC from the path, on macOS removes the download block (step 3), checks that FODC Solver is present and prints the version.
+2. **Run `FODC_setup` once.** In MATLAB's Current Folder panel, open the `matlab` folder of the download (the folder that contains `FODC.m`), then double-click `FODC_setup.m` and press *Run*, or type `FODC_setup`. No path needs to be typed. It adds the folder to the MATLAB path and saves it for future sessions, removes any other copy of FODC from the path, on macOS removes the download block (step 3), checks that FODC Solver is present and prints the version. If you move the FODC folder later, run `FODC_setup` again from its new place.
 
    On Windows, "Extract All" may add one more folder level, for example `E:\FODC\FODC_V1.0_Windows_x64\FODC_V1.0_Windows_x64\matlab`; just open folders until you see `FODC.m`.
 

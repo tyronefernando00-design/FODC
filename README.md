@@ -35,7 +35,7 @@ R  = FODC(A,B,C,L);                          % certify q_min and design the obse
 R2 = FODC(R,'Poles',[-1+1i -1-1i -2 -3]);    % redesign exactly at your poles
 ```
 
-**First time:** in MATLAB's Current Folder panel, open the `matlab` folder of your download (the one that contains `FODC.m`; on Windows, "Extract All" may add one more folder level), then double-click `FODC_setup.m` and press *Run*. It puts FODC on the MATLAB path for good; no path needs to be typed. Not needed if you installed FODC from MATLAB Add-Ons.
+**First time:** unzip the download and move the folder to where you want to keep it (for example Documents). Then, in MATLAB's Current Folder panel, open the `matlab` folder of your download (the one that contains `FODC.m`; on Windows, "Extract All" may add one more folder level), then double-click `FODC_setup.m` and press *Run*. It puts FODC on the MATLAB path for good; no path needs to be typed. If you move the folder later, run `FODC_setup` again. Not needed if you installed FODC from MATLAB Add-Ons.
 
 **Download** (MATLAB and Python, with FODC Solver included):
 
