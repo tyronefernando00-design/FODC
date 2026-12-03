@@ -1,12 +1,12 @@
 # FODC usage statistics
 
-Updated weekly from GitHub. Last update: **2026-12-03**. Data since 2026-12-02.
+Updated weekly from GitHub. Last update: **2026-12-04**. Data since 2026-12-02.
 
 | Since 2026-12-02 | |
 |---|---|
 | Page views | 158 |
 | Repository clones (includes Colab sessions and automatic builds) | 52 |
-| Release downloads (GitHub, packages) | 23 |
+| Release downloads (GitHub, packages) | 26 |
 | Google Colab sessions (all versions) | 8 |
 
 ## Weekly views and clones
@@ -36,9 +36,9 @@ xychart-beta
 | v1.0.1 | FODC_V1.0_Windows_x64.zip | 2 |
 | v1.0.1 | FODC_V1.0_macOS_arm64.zip | 1 |
 | v1.0.3 | FODC_V1.0.3.mltbx (MATLAB toolbox; not in the total) | 3 |
-| v1.0.3 | FODC_V1.0_Linux_x64.zip | 2 |
-| v1.0.3 | FODC_V1.0_Windows_x64.zip | 3 |
-| v1.0.3 | FODC_V1.0_macOS_arm64.zip | 3 |
+| v1.0.3 | FODC_V1.0_Linux_x64.zip | 3 |
+| v1.0.3 | FODC_V1.0_Windows_x64.zip | 4 |
+| v1.0.3 | FODC_V1.0_macOS_arm64.zip | 4 |
 
 ## Google Colab sessions by version
 
