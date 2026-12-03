@@ -56,23 +56,24 @@ The theory is in the papers listed in §14.
    (`FODC_V1.0_macOS_arm64`, `FODC_V1.0_Windows_x64` or `FODC_V1.0_Linux_x64`); below it is called `FODC_V1.0`:
    ```
    FODC_V1.0/
-     matlab/      FODC.m, FODC_install.m, FODC_tutorial.m, FODC_demo.m, FODC_acceptance_tests.m
+     matlab/      FODC.m, FODC_setup.m, FODC_install.m, FODC_tutorial.m, FODC_demo.m, FODC_acceptance_tests.m
      bin/         FODC_Solver  (FODC_Solver.exe on Windows) and its _internal/ folder
      solver_src/  source code of FODC Solver and build scripts
      README.md, USER_GUIDE.md, LICENSE.txt, CITATION.cff,
      THIRD_PARTY_NOTICES.txt, CHANGELOG.md
    ```
-2. In MATLAB, run:
+2. **Run `FODC_setup` once.** In MATLAB's Current Folder panel, open the `matlab` folder of the download (the folder that contains `FODC.m`), then double-click `FODC_setup.m` and press *Run*, or type `FODC_setup`. No path needs to be typed. It adds the folder to the MATLAB path and saves it for future sessions, removes any other copy of FODC from the path, on macOS removes the download block (step 3), checks that FODC Solver is present and prints the version.
+
+   On Windows, "Extract All" may add one more folder level, for example `E:\FODC\FODC_V1.0_Windows_x64\FODC_V1.0_Windows_x64\matlab`; just open folders until you see `FODC.m`.
+
+   To do the same by hand:
    ```matlab
    addpath('/full/path/to/FODC_V1.0_Windows_x64/matlab')   % the folder that contains FODC.m
-   which FODC               % check: shows where FODC.m is
+   which FODC -all          % should list only this copy
    savepath                 % optional: keep it for future sessions
    FODC('version')          % check the installation
    ```
-   Use the name of your download (`FODC_V1.0_Windows_x64`, `FODC_V1.0_macOS_arm64` or `FODC_V1.0_Linux_x64`). On Windows, "Extract All" may add one more folder level, for example `E:\FODC\FODC_V1.0_Windows_x64\FODC_V1.0_Windows_x64\matlab`. The simplest way: in MATLAB's Current Folder panel, open the folder that contains `FODC.m` and run `addpath(pwd)`.
-
-   If an older version of FODC is also on your MATLAB path, remove it with `rmpath`. `which FODC -all` should list only the V1.0 copy.
-3. **macOS:** remove the download block from the FODC folder once, in Terminal (otherwise macOS may report that "FODC_Solver cannot be opened", or keep checking its libraries):
+3. **macOS:** `FODC_setup` does this for you. If macOS still reports that "FODC_Solver cannot be opened", remove the download block from the FODC folder once, in Terminal:
    ```
    xattr -dr com.apple.quarantine /full/path/to/FODC_V1.0
    ```

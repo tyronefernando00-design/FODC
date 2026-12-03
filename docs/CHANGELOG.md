@@ -1,5 +1,12 @@
 # Changelog
 
+## V1.0.2 (3 Dec 2026)
+
+FODC Solver and the computed results are unchanged from V1.0.
+
+- **`FODC_setup`.** New: run it once from the `matlab` folder of the download (double-click `FODC_setup.m`, then *Run*) to put FODC on the MATLAB path for good, without typing a path. It also removes other copies of FODC from the path and, on macOS, removes the download block.
+- Documentation: the quick start and the user guide use `FODC_setup`; the paper example is identified by its arXiv number; the Colab notebook counts a session once.
+
 ## V1.0.1 (2 Dec 2026)
 
 MATLAB toolbox update; FODC Solver and the release packages are unchanged from V1.0.
