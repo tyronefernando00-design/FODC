@@ -70,8 +70,15 @@ def append_snapshot(name, new_rows, fields):
 
 
 os.makedirs(DATA, exist_ok=True)
-views = merge_daily('views_daily.csv', gh('traffic/views').get('views', []))
-clones = merge_daily('clones_daily.csv', gh('traffic/clones').get('clones', []))
+tv, tc = gh('traffic/views'), gh('traffic/clones')
+views = merge_daily('views_daily.csv', tv.get('views', []))
+clones = merge_daily('clones_daily.csv', tc.get('clones', []))
+# GitHub's own count of distinct visitors over the last 14 days (each person counted once,
+# however many days they visited); kept per run so the history is not lost.
+uniq14 = append_snapshot('unique_14days.csv',
+                         [{'snapshot': TODAY, 'visitors': tv.get('uniques', 0),
+                           'cloners': tc.get('uniques', 0)}],
+                         ['snapshot', 'visitors', 'cloners'])
 refs = append_snapshot('referrers.csv',
                        [{'snapshot': TODAY, 'referrer': r['referrer'], 'count': r['count'],
                          'uniques': r['uniques']} for r in gh('traffic/popular/referrers')],
@@ -140,6 +147,7 @@ L.append('# FODC usage statistics\n')
 L.append(f'Updated weekly from GitHub. Last update: **{TODAY}**. Data since {first}.\n')
 L.append('| Since ' + first + ' | |\n|---|---|')
 L.append(f'| Page views | {tot_views} |')
+L.append(f"| Distinct visitors in the last 14 days (each counted once) | {uniq14[-1]['visitors']} |")
 L.append(f'| Repository clones (includes Colab sessions and automatic builds) | {tot_clones} |')
 L.append(f'| Release downloads (GitHub, packages) | {total_dl} |')
 L.append(f'| Google Colab sessions (all versions) | {colab_sessions} |')
@@ -213,7 +221,9 @@ else:
     L.append('No page views recorded in the last 14 days.')
 L.append('')
 L.append('Unique visitors are counted by GitHub per day, so weekly figures are sums of daily '
-         'counts. Colab sessions are counted by a small file, `colab_session.txt`, that the Colab '
+         'counts, and someone who visits on several days is counted on each day. The figure '
+         '"distinct visitors in the last 14 days" is GitHub\'s own count in which each visitor is '
+         'counted once. Colab sessions are counted by a small file, `colab_session.txt`, that the Colab '
          'notebook downloads from the latest release when its setup cell runs (no personal data). '
          'Each session also clones the repository, so it appears among the clones too, as do '
          'FODC\'s own automatic builds on GitHub. '
