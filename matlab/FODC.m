@@ -606,6 +606,7 @@ function displayObserver(o,~)
     fprintf('Poles: %s\n',poleText(o.poles));
     fprintf('Observer:  wdot = N*w + J*y + H*u,   zhat = [I_r 0]*w + E*y\n');
     fprintf('Design:    %s\n',char(o.source));
+    fprintf('Values:    computed exactly (rational strings, in .exact); shown below rounded\n');
     names = {'N','J','H','E'};
     for i = 1:numel(names)
         k = names{i};
@@ -641,8 +642,8 @@ function displayObserver(o,~)
     if ~o.accepted
         fprintf('NOTE: %s\n',char(o.notes));
     end
-    fprintf('Exact values: results.*.exact (rational strings).  The float64 check is a\n');
-    fprintf('diagnostic, not a proof of robustness in finite precision.\n');
+    fprintf('Exact values: results.*.exact (rational strings).  The float64 check is a diagnostic\n');
+    fprintf('of the rounded values, not a proof of robustness in finite precision.\n');
 end
 
 function t = poleText(z)

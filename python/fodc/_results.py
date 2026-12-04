@@ -146,7 +146,8 @@ class Observer:
         out = [f'Order q = {self.order},  r = {self.r}',
                f'Poles: {_pole_text(self.poles)}',
                'Observer:  wdot = N*w + J*y + H*u,   zhat = [I_r 0]*w + E*y',
-               f'Design:    {self.source}']
+               f'Design:    {self.source}',
+               'Values:    computed exactly (fractions, in .exact[...]); shown below rounded to 4 decimals']
         with np.printoptions(precision=4, suppress=True, linewidth=110):
             for k in ('N', 'J', 'H', 'E'):
                 m = getattr(self, k)
@@ -165,8 +166,8 @@ class Observer:
                                                      for k, v in self.checks.items() if isinstance(v, bool)))
         if not self.accepted and self.notes:
             out.append(f'NOTE: {self.notes}')
-        out.append('Exact values: .exact[...] (fractions).  The float64 check is a diagnostic, '
-                   'not a proof of robustness in finite precision.')
+        out.append('Exact values: .exact[...] (fractions).  The float64 check is a diagnostic of the rounded '
+                   'values, not a proof of robustness in finite precision.')
         return '\n'.join(out)
 
     def __str__(self):

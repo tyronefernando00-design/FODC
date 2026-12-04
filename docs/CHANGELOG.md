@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Output: the observer heading now says that the values are computed exactly and shown rounded, with the exact fractions in `.exact`.
 - Colab 4b: the results table of the reference batch describes each system in plain words and shows its known q_min.
 - Colab: *Run all* no longer stops to wait for input. Section 3b uploads a file only when UPLOAD_A_FILE is ticked, and section 4a saves to Google Drive only when SAVE_TO_DRIVE is ticked (otherwise download the results in 4b).
 - Citation: `FODC('version')`, `fodc.CITATION` and the Colab notebook also give the software DOI (10.5281/zenodo.24741680); the Colab notebook lists the citations directly.
