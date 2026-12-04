@@ -76,12 +76,11 @@ res2 = res.redesign([-1+1j, -1-1j, -2, -3])
 
 ## How to cite
 
-If you use FODC in published work, please cite:
+If you use FODC in published work, please cite the two papers and the software:
 
 1. T. Fernando, "A Minimum-Order Functional Observer Beyond the Darouach and Luenberger Constructions," [arXiv:2609.33615](https://arxiv.org/abs/2609.33615), 2026.
 2. T. Fernando, "Complete Characterization of Minimum-Order Functional Observers from Darouach to Luenberger," [arXiv:2609.37992](https://arxiv.org/abs/2609.37992), 2026.
-
-To cite the software itself: T. Fernando, *FODC: Functional Observer Design Calculator*, version 1.0, 2026, [doi:10.5281/zenodo.24741680](https://doi.org/10.5281/zenodo.24741680).
+3. T. Fernando, *FODC: Functional Observer Design Calculator*, version 1.0, 2026, [doi:10.5281/zenodo.24741680](https://doi.org/10.5281/zenodo.24741680).
 
 Machine-readable details are in [`CITATION.cff`](CITATION.cff).
 
