@@ -76,7 +76,7 @@ res2 = res.redesign([-1+1j, -1-1j, -2, -3])
 
 ## How to cite
 
-If you use FODC in published work, please cite the two papers and the software:
+If you use FODC in published work, please cite the two papers (the theory behind FODC) and the software (FODC itself):
 
 1. T. Fernando, "A Minimum-Order Functional Observer Beyond the Darouach and Luenberger Constructions," [arXiv:2609.33615](https://arxiv.org/abs/2609.33615), 2026.
 2. T. Fernando, "Complete Characterization of Minimum-Order Functional Observers from Darouach to Luenberger," [arXiv:2609.37992](https://arxiv.org/abs/2609.37992), 2026.
