@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Colab 4b: the results table of the reference batch describes each system in plain words and shows its known q_min.
 - Colab: *Run all* no longer stops to wait for input. Section 3b uploads a file only when UPLOAD_A_FILE is ticked, and section 4a saves to Google Drive only when SAVE_TO_DRIVE is ticked (otherwise download the results in 4b).
 - Citation: `FODC('version')`, `fodc.CITATION` and the Colab notebook also give the software DOI (10.5281/zenodo.24741680); the Colab notebook lists the citations directly.
 - **`FODC_setup`** keeps FODC on the path also where MATLAB's own path file cannot be written (common on Windows, where MATLAB is installed in Program Files): it then adds one `addpath` line to the user's `startup.m` in their MATLAB folder, which needs no administrator rights. A line added for an earlier location is replaced.
