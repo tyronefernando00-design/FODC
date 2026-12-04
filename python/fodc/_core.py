@@ -18,7 +18,9 @@ __all__ = ['design', 'redesign', 'version']
 
 CITATION = ('T. Fernando, "A Minimum-Order Functional Observer Beyond the Darouach and Luenberger '
             'Constructions", arXiv:2609.33615, 2026; T. Fernando, "Complete Characterization of '
-            'Minimum-Order Functional Observers from Darouach to Luenberger", arXiv:2609.37992, 2026.')
+            'Minimum-Order Functional Observers from Darouach to Luenberger", arXiv:2609.37992, 2026; '
+            'and the software: T. Fernando, "FODC: Functional Observer Design Calculator", version 1.0, 2026, '
+            'doi:10.5281/zenodo.24741680.')
 
 
 def version(display=True):

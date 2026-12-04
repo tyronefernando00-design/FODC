@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Citation: `FODC('version')`, `fodc.CITATION` and the Colab notebook also give the software DOI (10.5281/zenodo.24741680); the Colab notebook lists the citations directly.
 - **`FODC_setup`** keeps FODC on the path also where MATLAB's own path file cannot be written (common on Windows, where MATLAB is installed in Program Files): it then adds one `addpath` line to the user's `startup.m` in their MATLAB folder, which needs no administrator rights. A line added for an earlier location is replaced.
 
 ## V1.0.3 (3 Dec 2026)
