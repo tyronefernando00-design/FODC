@@ -1,6 +1,6 @@
 # FODC usage statistics
 
-Updated weekly from GitHub. Last update: **2026-12-04**. Data since 2026-12-02.
+Updated weekly from GitHub. Last update: **2026-12-05**. Data since 2026-12-02.
 
 | Since 2026-12-02 | |
 |---|---|
@@ -8,7 +8,7 @@ Updated weekly from GitHub. Last update: **2026-12-04**. Data since 2026-12-02.
 | Distinct visitors in the last 14 days (each counted once) | 17 |
 | Repository clones (includes Colab sessions and automatic builds) | 183 |
 | Release downloads (GitHub, packages) | 26 |
-| Google Colab sessions (all versions) | 8 |
+| Google Colab sessions (all versions) | 11 |
 
 ## Weekly views and clones
 
@@ -43,13 +43,13 @@ xychart-beta
 
 ## Google Colab sessions by version
 
-Current version, **v1.0.3**: **3** sessions.
+Current version, **v1.0.3**: **6** sessions.
 
 | Earlier version | Sessions |
 |---|---|
 | v1.0.0 | 3 |
 | v1.0.1 | 2 |
-| **All versions** | **8** |
+| **All versions** | **11** |
 
 ## Zenodo and MATLAB File Exchange (totals to date)
 
