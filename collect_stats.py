@@ -79,6 +79,14 @@ uniq14 = append_snapshot('unique_14days.csv',
                          [{'snapshot': TODAY, 'visitors': tv.get('uniques', 0),
                            'cloners': tc.get('uniques', 0)}],
                          ['snapshot', 'visitors', 'cloners'])
+# The same 14-day count, keyed by the last day GitHub has published (it publishes days late).
+# Comparing consecutive days gives the number of visitors seen for the first time that day.
+last_day = max((it['timestamp'][:10] for it in tv.get('views', [])), default=None)
+by_day = {r['through']: r for r in read('distinct_visitors_by_day.csv')}
+if last_day:
+    by_day[last_day] = {'through': last_day, 'distinct_14days': tv.get('uniques', 0)}
+by_day = [by_day[d] for d in sorted(by_day)]
+write('distinct_visitors_by_day.csv', by_day, ['through', 'distinct_14days'])
 refs = append_snapshot('referrers.csv',
                        [{'snapshot': TODAY, 'referrer': r['referrer'], 'count': r['count'],
                          'uniques': r['uniques']} for r in gh('traffic/popular/referrers')],
@@ -166,6 +174,36 @@ if wk:
         v = weeks[w]
         L.append(f'| {w} | {v[0]} | {v[1]} | {v[2]} | {v[3]} |')
     L.append('')
+# ---- day by day: new and returning visitors
+d14 = {r['through']: int(r['distinct_14days']) for r in by_day}
+vday = {r['date']: int(r['uniques']) for r in views}
+def _day(d, k):
+    return (dt.date.fromisoformat(d) + dt.timedelta(days=k)).isoformat()
+def _uniques(d):            # visitors on day d; None if unknown (before the data starts)
+    if d in vday:
+        return vday[d]
+    return 0 if d < '2026-12-01' else (1 if d == '2026-12-01' else None)   # 1 Dec: owner, pre-release
+L.append('## Day by day (last 14 days)\n')
+L.append('*New* visitors had not visited in the previous 13 days; *returning* visitors had. '
+         'They come from the change in GitHub\'s 14-day count of distinct visitors, so they are '
+         'shown only for days where that count is known for the day itself and the day before. '
+         'When the day leaving the 14-day window had visitors, the split is uncertain and a range '
+         'is shown. The maintainer\'s own visits are included.\n')
+L.append('| Date | Views | Visitors | New | Returning |\n|---|---|---|---|---|')
+for r in list(reversed(views))[:14]:
+    d, n = r['date'], int(r['uniques'])
+    new_s = ret_s = '–'
+    prev = _day(d, -1)
+    if d in d14 and prev in d14:
+        delta = d14[d] - d14[prev]
+        drop = _uniques(_day(d, -14))
+        if drop is not None:
+            lo, hi = max(0, delta), min(n, delta + drop)
+            if lo <= hi:
+                new_s = str(lo) if lo == hi else f'{lo}–{hi}'
+                ret_s = str(n - lo) if lo == hi else f'{n - hi}–{n - lo}'
+    L.append(f"| {d} | {r['count']} | {n} | {new_s} | {ret_s} |")
+L.append('')
 L.append('## Release downloads (total to date)\n')
 if latest:
     L.append('| Release | File | Downloads |\n|---|---|---|')

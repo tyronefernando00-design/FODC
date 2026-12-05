@@ -24,6 +24,16 @@ xychart-beta
 |---|---|---|---|---|
 | 2026-W49 | 258 | 21 | 366 | 147 |
 
+## Day by day (last 14 days)
+
+*New* visitors had not visited in the previous 13 days; *returning* visitors had. They come from the change in GitHub's 14-day count of distinct visitors, so they are shown only for days where that count is known for the day itself and the day before. When the day leaving the 14-day window had visitors, the split is uncertain and a range is shown. The maintainer's own visits are included.
+
+| Date | Views | Visitors | New | Returning |
+|---|---|---|---|---|
+| 2026-12-04 | 33 | 3 | 1 | 2 |
+| 2026-12-03 | 67 | 11 | – | – |
+| 2026-12-02 | 158 | 7 | – | – |
+
 ## Release downloads (total to date)
 
 | Release | File | Downloads |
