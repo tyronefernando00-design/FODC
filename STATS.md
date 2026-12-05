@@ -4,9 +4,9 @@ Updated daily from GitHub. Last update: **2026-12-05**. Data since 2026-12-02.
 
 | Since 2026-12-02 | |
 |---|---|
-| Page views | 225 |
-| Distinct visitors in the last 14 days (each counted once) | 17 |
-| Repository clones (includes Colab sessions and automatic builds) | 183 |
+| Page views | 258 |
+| Distinct visitors in the last 14 days (each counted once) | 18 |
+| Repository clones (includes Colab sessions and automatic builds) | 366 |
 | Release downloads (GitHub, packages) | 26 |
 | Google Colab sessions (all versions) | 11 |
 
@@ -17,12 +17,12 @@ xychart-beta
     title "Page views per week"
     x-axis ["W49"]
     y-axis "views"
-    bar [225]
+    bar [258]
 ```
 
 | Week | Views | Unique visitors (sum of daily) | Clones | Unique cloners (sum of daily) |
 |---|---|---|---|---|
-| 2026-W49 | 225 | 18 | 183 | 81 |
+| 2026-W49 | 258 | 21 | 366 | 147 |
 
 ## Release downloads (total to date)
 
@@ -61,18 +61,18 @@ Visitors who arrived by clicking a link on another website. Visitors who type th
 
 | Site | Views | Unique visitors |
 |---|---|---|
-| github.com | 15 | 2 |
-| mail.bit.edu.cn | 1 | 1 |
+| github.com | 18 | 2 |
+| mail.bit.edu.cn | 2 | 1 |
 | teams.public.onecdn.static.microsoft | 1 | 1 |
 
 ## Most viewed pages (last 14 days)
 
 | Page | Views | Unique visitors |
 |---|---|---|
-| `/tyronefernando00-design/FODC` | 97 | 14 |
-| `/tyronefernando00-design/FODC/blob/stats/STATS.md` | 38 | 3 |
-| `/tyronefernando00-design/FODC/tree/stats` | 21 | 2 |
-| `/tyronefernando00-design/FODC/tree/main` | 17 | 2 |
+| `/tyronefernando00-design/FODC` | 117 | 15 |
+| `/tyronefernando00-design/FODC/blob/stats/STATS.md` | 40 | 3 |
+| `/tyronefernando00-design/FODC/tree/stats` | 23 | 2 |
+| `/tyronefernando00-design/FODC/tree/main` | 18 | 3 |
 | `/tyronefernando00-design/FODC/discussions` | 13 | 4 |
 | `/tyronefernando00-design/FODC/blob/main/ROADMAP.md` | 12 | 1 |
 | `/tyronefernando00-design/FODC/releases` | 11 | 1 |
