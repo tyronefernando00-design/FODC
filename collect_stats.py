@@ -1,6 +1,6 @@
 """Collect FODC usage statistics from GitHub and update STATS.md.
 
-GitHub keeps traffic data for 14 days only, so this is run weekly; each run merges the
+GitHub keeps traffic data for 14 days only, so this is run daily; each run merges the
 latest 14 days into data/*.csv (one row per day, newest values kept) and appends a dated
 snapshot of referrers, popular pages and release downloads. Then it rewrites STATS.md.
 
@@ -144,7 +144,7 @@ last_paths = [p for p in paths if p['snapshot'] == TODAY][:10]
 
 L = []
 L.append('# FODC usage statistics\n')
-L.append(f'Updated weekly from GitHub. Last update: **{TODAY}**. Data since {first}.\n')
+L.append(f'Updated daily from GitHub. Last update: **{TODAY}**. Data since {first}.\n')
 L.append('| Since ' + first + ' | |\n|---|---|')
 L.append(f'| Page views | {tot_views} |')
 L.append(f"| Distinct visitors in the last 14 days (each counted once) | {uniq14[-1]['visitors']} |")
