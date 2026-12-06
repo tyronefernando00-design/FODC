@@ -1,6 +1,6 @@
 # FODC usage statistics
 
-Updated daily from GitHub. Last update: **2026-12-06**. Data since 2026-12-02.
+Updated daily from GitHub. Last update: **2026-12-07**. Data since 2026-12-02.
 
 | Since 2026-12-02 | |
 |---|---|
@@ -9,6 +9,8 @@ Updated daily from GitHub. Last update: **2026-12-06**. Data since 2026-12-02.
 | Repository clones (includes Colab sessions and automatic builds) | 377 |
 | Release downloads (GitHub, packages) | 26 |
 | Google Colab sessions (all versions) | 11 |
+| Zenodo downloads (to 2026-12-07) | 4 |
+| Zenodo views (to 2026-12-07) | 22 |
 
 ## Weekly views and clones
 
@@ -64,7 +66,9 @@ Current version, **v1.0.3**: **6** sessions.
 
 ## Zenodo and MATLAB File Exchange (totals to date)
 
-Not recorded yet.
+| Site | Views | Downloads | As of |
+|---|---|---|---|
+| Zenodo | 22 | 4 | 2026-12-07 |
 
 ## Links from other sites (last 14 days)
 
