@@ -44,6 +44,7 @@
 \node[box=hl, fill=hl!12, line width=1.1pt, minimum width=52mm, minimum height=25mm, anchor=north] (lu) at (-\colx,-1.25) {%
   {\normalsize\bfseries Luenberger (1966), order $n-p$}\\[3pt]
   $L\in\mathbb{R}^{(n-p)\times n},\quad \operatorname{rank}\sm{L\\ C} = n$\\[3pt]
+  {\color{hl}for a smaller $z = Lx$:}\\ {\color{hl}\textbf{minimal only if} $q_{\min} = n - p$}\\[3pt]
   \src{IEEE Trans.\ Automatic Control 11(2), 1966}};
 
 \node[box=hist, minimum width=52mm, minimum height=25mm, anchor=north] (da) at (0,-1.25) {%
@@ -92,7 +93,7 @@
 
 % ---- legend -----------------------------------------------------------
 \node[anchor=north, font=\footnotesize, text=ink] at ($(od.south)+(0,-4mm)$)
-  {\textcolor{hl}{\rule{0.9em}{0.9em}}\; red: a minimal design stops here --- a condition fails, or Luenberger's route estimates more than $z = Lx$.};
+  {\textcolor{hl}{\rule{0.9em}{0.9em}}\; red: a minimal design stops here --- a condition fails, or the route may not be minimal (Luenberger).};
 
 % ---- arrows ---------------------------------------------------------
 \coordinate (s1) at ($(sys.south)+(0,-3.5mm)$);
