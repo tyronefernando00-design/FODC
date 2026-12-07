@@ -35,7 +35,7 @@ FODC has two parts:
 
 The theory is in the papers listed in §14. The figure shows where FODC fits: Luenberger's observer (order n − p) and Darouach's observer (order r) are the two ends of the range, functional observability decides whether z can be estimated at all, and FODC certifies the minimum order q_min in between and returns the augmented functional 𝓛 to which Darouach's design is applied.
 
-![Functional observers: from Luenberger (1966) to Darouach (2000) to Fernando (2026)](docs/FODC_overview_theory.png)
+![Functional observers: from Luenberger (1966) to Darouach (2000) to Fernando (2026)](docs/FODC_where_it_fits_v2.png)
 
 ## 2. Requirements
 

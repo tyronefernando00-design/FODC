@@ -23,7 +23,7 @@ Given a linear system ẋ = Ax + Bu, y = Cx, and a functional z = Lx to estimate
 
 ## Where FODC fits
 
-![Functional observers: from Luenberger (1966) to Darouach (2000) to Fernando (2026)](docs/FODC_overview_theory.png)
+![Functional observers: from Luenberger (1966) to Darouach (2000) to Fernando (2026)](docs/FODC_where_it_fits_v2.png)
 
 **Luenberger (1966)** estimates the unmeasured part of the state with an observer of order n − p. **Darouach (2000)** gave the conditions for an observer of the same order r as the functional z = Lx. **Functional observability** decides whether z can be estimated by an observer of some order: it was defined by Fernando, Trinh and Jennings (IEEE TAC, 2010), and its rank condition is given in Fernando, Jennings and Trinh (ICIAfS, 2010). **FODC (Fernando, 2026)** finds that order: it certifies the minimum order q_min, between r and n₀ − p (n₀ = rank 𝒪_C, the dimension of the observable subsystem), and returns the augmented functional 𝓛 = [L; R] to which Darouach's design is then applied. Luenberger's and Darouach's observers are the two ends of this range.
 
