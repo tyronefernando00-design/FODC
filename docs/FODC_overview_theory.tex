@@ -1,0 +1,126 @@
+% Functional observers: from Luenberger (1966) to Darouach (2000) to Fernando (2026).
+% Standalone figure for the README and the user guide.
+% Build:  pdflatex FODC_overview_theory.tex
+%         pdftoppm -png -r 220 -singlefile FODC_overview_theory.pdf FODC_overview_theory
+\documentclass[border=6pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,shadows,fit,backgrounds}
+
+\definecolor{ink}{HTML}{1F2A44}
+\definecolor{hl}{HTML}{C0392B}
+\definecolor{hist}{HTML}{2F6DB5}
+\definecolor{result}{HTML}{2E7D4F}
+
+\newcommand{\sm}[1]{\left(\begin{smallmatrix}#1\end{smallmatrix}\right)}
+\newcommand{\src}[1]{{\footnotesize\itshape\color{ink!70}#1}}
+
+\tikzset{
+  box/.style={rounded corners=3pt, draw=#1, line width=0.8pt, fill=#1!7,
+              align=center, inner sep=5pt, drop shadow={opacity=0.12}},
+  arr/.style={-{Stealth[length=2.6mm]}, line width=1pt, draw=#1},
+  lbl/.style={font=\footnotesize\itshape, text=#1, align=center},
+}
+
+\begin{document}
+\color{ink}
+\begin{tikzpicture}[font=\small]
+
+\def\colx{6.4}
+
+% ---- title ----------------------------------------------------------
+\node[font=\Large\bfseries, text=ink] (title) at (0,1.35)
+  {Functional observers: from Luenberger (1966) to Darouach (2000) to Fernando (2026)};
+
+% ---- system ------------------------------------------------------
+\node[box=ink, minimum width=118mm] (sys) at (0,0) {%
+  {\normalsize\bfseries System}\\[2pt]
+  $\dot x = Ax + Bu,\qquad y = Cx\in\mathbb{R}^{p},\qquad z = Lx\in\mathbb{R}^{r},\qquad \operatorname{rank}C = p$};
+
+% ---- three problem statements ------------------------------------
+\node[box=hl, fill=hl!12, line width=1.1pt, minimum width=52mm, minimum height=25mm, anchor=north] (lu) at (-\colx,-1.25) {%
+  {\normalsize\bfseries Luenberger (1966), order $n-p$}\\[3pt]
+  $L\in\mathbb{R}^{(n-p)\times n},\quad \operatorname{rank}\sm{L\\ C} = n$\\[3pt]
+  \src{IEEE Trans.\ Automatic Control 11(2), 1966}};
+
+\node[box=hist, minimum width=52mm, minimum height=25mm, anchor=north] (da) at (0,-1.25) {%
+  {\normalsize\bfseries Darouach (2000), order $r$}\\[3pt]
+  $L\in\mathbb{R}^{r\times n}$, observer of the same order\\[3pt]
+  \src{IEEE Trans.\ Automatic Control 45(5), 2000}};
+
+\node[box=hist, minimum width=52mm, minimum height=25mm, anchor=north] (fe) at (\colx,-1.25) {%
+  {\normalsize\bfseries Fernando (2026), order $q_{\min}$}\\[3pt]
+  $L\in\mathbb{R}^{r\times n},\quad r\le q_{\min}\le n_0-p$\\[3pt]
+  \src{arXiv:2609.33615, arXiv:2609.37992}};
+
+% ---- functional observability -------------------------------------
+\node[box=hist, minimum width=78mm, anchor=north] (fo) at ($(da.south)+(0,-8mm)$) {%
+  {\normalsize\bfseries Functional observability}\\[3pt]
+  $\operatorname{rank}\sm{\mathcal{O}_C\\ \mathcal{O}_L}=\operatorname{rank}\mathcal{O}_C,\qquad
+   \mathcal{O}_C=\sm{C\\ CA\\ \cdots\\ CA^{n-1}},\quad \mathcal{O}_L=\sm{L\\ LA\\ \cdots\\ LA^{n-1}},\quad n_0=\operatorname{rank}\mathcal{O}_C$\\[3pt]
+  \src{Fernando, Trinh \& Jennings, IEEE Trans.\ Automatic Control 55(5), 2010}};
+
+% ---- inner boxes ----------------------------------------------------
+\node[box=hl, fill=hl!12, line width=1.1pt, minimum width=62mm, anchor=north] (dc) at ($(fo.south)+(0,-11mm)$) {%
+  {\normalsize\bfseries Darouach conditions}\\[3pt]
+  $\operatorname{rank}\sm{LA\\CA\\C\\L}=\operatorname{rank}\sm{CA\\C\\L}$\\[3pt]
+  $\operatorname{rank}\sm{sL-LA\\CA\\C}=\operatorname{rank}\sm{CA\\C\\L}\ \ \forall s\in\mathbb{C}$};
+
+\node[box=hist, fill=hist!14, line width=1.1pt, minimum width=50mm, anchor=north] (fodc) at ($(dc.north -| fe.south)$) {%
+  {\large\bfseries FODC}\\[2pt]
+  certifies the minimum order $q_{\min}$\\[2pt]
+  returns $\mathcal{L}=\sm{L\\ R}\in\mathbb{R}^{q_{\min}\times n}$\\[3pt]
+  $L \;\longleftarrow\; \mathcal{L}$\\[2pt]
+  \src{doi:10.5281/zenodo.24741679}};
+
+\coordinate (laneL) at ($(dc.north -| lu.south)$);
+
+% ---- block around the three lanes ------------------------------------
+\coordinate (topbar) at ($(dc.north)+(0,5mm)$);
+\coordinate (botbar) at ($(dc.south |- fodc.south)+(0,-6mm)$);
+\begin{scope}[on background layer]
+  \node[draw=hist, line width=1.2pt, fill=hist!5, rounded corners=4pt, inner sep=3mm,
+        fit=(topbar -| lu.west) (botbar -| fe.east) (fodc) (dc)] (blk) {};
+\end{scope}
+
+% ---- observer design -----------------------------------------------
+\node[box=result, minimum width=118mm, fill=result!12, line width=1.1pt, anchor=north] (od) at ($(blk.south)+(0,-7mm)$) {%
+  {\normalsize\bfseries Observer design}\quad
+  $PA - NP - JC = 0,\quad P = L - EC,\quad H = PB$\\[3pt]
+  $\dot w = Nw + Jy + Hu,\qquad \hat z = [\,I_r\;\;0\,]\,(w + Ey),\qquad \hat z(t)\to z(t)$};
+
+% ---- arrows ---------------------------------------------------------
+\coordinate (s1) at ($(sys.south)+(0,-3.5mm)$);
+\draw[line width=1pt, ink] (sys.south) -- (s1);
+\draw[arr=ink] (s1) -| (lu.north);
+\draw[arr=ink] (s1) -- (da.north);
+\draw[arr=ink] (s1) -| (fe.north);
+
+\coordinate (m1) at ($(fo.north)+(0,3.5mm)$);
+\draw[line width=1pt, ink] (lu.south) |- (m1);
+\draw[line width=1pt, ink] (fe.south) |- (m1);
+\draw[line width=1pt, ink] (da.south) -- (m1);
+\draw[arr=ink] (m1) -- (fo.north);
+
+\draw[line width=1pt, ink] (fo.south) -- (topbar);
+\draw[arr=ink] (topbar) -- (dc.north);
+\draw[arr=ink] (topbar) -| (laneL);
+\draw[arr=ink] (topbar) -| (fodc.north);
+
+\draw[line width=1pt, ink] (laneL) -- (botbar -| laneL);
+\draw[line width=1pt, ink] (dc.south) -- (botbar);
+\draw[line width=1pt, ink] (fodc.south) -- (botbar -| fodc.south);
+\draw[line width=1pt, ink] (botbar -| laneL) -- (botbar -| fodc.south);
+\draw[arr=ink] (botbar) -- (botbar |- od.north);
+
+% ---- lane labels ------------------------------------------------------
+\node[lbl=hist, anchor=west] at ($(laneL)!0.5!(botbar -| laneL)+(1.5mm,0)$)
+  {$\operatorname{rank}\sm{L\\ C}=n$:\\ conditions hold\\ automatically};
+\node[lbl=ink, anchor=west] at ($(dc.south)!0.5!(botbar)+(1.5mm,0)$) {if satisfied: order $r$};
+\node[lbl=hist, anchor=west] at ($(fodc.south)!0.5!(botbar -| fodc.south)+(1.5mm,0)$) {order $q_{\min}$};
+
+\end{tikzpicture}
+\end{document}

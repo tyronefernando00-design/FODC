@@ -18,8 +18,19 @@ Given a linear system ẋ = Ax + Bu, y = Cx, and a functional z = Lx to estimate
 
 - tests whether z can be estimated from y (functional observability);
 - **certifies the minimum observer order q_min**, with exact proofs that no smaller order exists;
-- designs an observer of order q_min in standard form, ẇ = Nw + Jy + Hu, ẑ = [I 0]w + Ey, and verifies it exactly;
+- designs an observer of order q_min in standard form, ẇ = Nw + Jy + Hu, ẑ = [I 0](w + Ey), and verifies it exactly;
 - chooses default poles automatically, or designs exactly at poles you choose.
+
+## Where FODC fits
+
+![Functional observers: from Luenberger (1966) to Darouach (2000) to Fernando (2026)](docs/FODC_overview_theory.png)
+
+**Luenberger (1966)** estimates the unmeasured part of the state with an observer of order n − p. **Darouach (2000)** gave the conditions for an observer of the same order r as the functional z = Lx. **Functional observability (Fernando, Trinh and Jennings, 2010)** is the condition under which z can be estimated by an observer of some order. **FODC (Fernando, 2026)** finds that order: it certifies the minimum order q_min, between r and n₀ − p, and returns the augmented functional 𝓛 = [L; R] to which Darouach's design is then applied. Luenberger's and Darouach's observers are the two ends of this range.
+
+- D. G. Luenberger, "Observers for multivariable systems," *IEEE Trans. Automatic Control*, 11(2):190–197, 1966. [doi:10.1109/TAC.1966.1098323](https://doi.org/10.1109/TAC.1966.1098323)
+- M. Darouach, "Existence and design of functional observers for linear systems," *IEEE Trans. Automatic Control*, 45(5):940–943, 2000. [doi:10.1109/9.855556](https://doi.org/10.1109/9.855556)
+- T. Fernando, H. Trinh and L. Jennings, "Functional observability and the design of minimum order linear functional observers," *IEEE Trans. Automatic Control*, 55(5):1268–1273, 2010; T. Fernando, L. Jennings and H. Trinh, "Functional observability," *Proc. 5th IEEE ICIAfS*, Colombo, Sri Lanka, pp. 421–423, 2010.
+- T. Fernando, "A Minimum-Order Functional Observer Beyond the Darouach and Luenberger Constructions," [arXiv:2609.33615](https://arxiv.org/abs/2609.33615), 2026; "Complete Characterization of Minimum-Order Functional Observers from Darouach to Luenberger," [arXiv:2609.37992](https://arxiv.org/abs/2609.37992), 2026.
 
 FODC can be used in three ways:
 

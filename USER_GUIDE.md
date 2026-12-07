@@ -33,7 +33,9 @@ FODC has two parts:
 - **`FODC.m`** is the MATLAB calculator that you call.
 - **FODC Solver** (`FODC_Solver`, or `FODC_Solver.exe` on Windows) is a standalone program that does the exact computation. Python is **not** needed to run it.
 
-The theory is in the papers listed in §14.
+The theory is in the papers listed in §14. The figure shows where FODC fits: Luenberger's observer (order n − p) and Darouach's observer (order r) are the two ends of the range, functional observability decides whether z can be estimated at all, and FODC certifies the minimum order q_min in between and returns the augmented functional 𝓛 to which Darouach's design is applied.
+
+![Functional observers: from Luenberger (1966) to Darouach (2000) to Fernando (2026)](docs/FODC_overview_theory.png)
 
 ## 2. Requirements
 
@@ -390,6 +392,13 @@ If you use FODC in published work, please cite:
 2. T. Fernando, "Complete Characterization of Minimum-Order Functional Observers from Darouach to Luenberger," arXiv:2609.37992, 2026.
 
 Machine-readable details are in `CITATION.cff`.
+
+Background (the earlier results shown in the figure in §1):
+
+- D. G. Luenberger, "Observers for multivariable systems," *IEEE Trans. Automatic Control*, 11(2):190–197, 1966. doi:10.1109/TAC.1966.1098323
+- M. Darouach, "Existence and design of functional observers for linear systems," *IEEE Trans. Automatic Control*, 45(5):940–943, 2000. doi:10.1109/9.855556
+- T. Fernando, H. Trinh and L. Jennings, "Functional observability and the design of minimum order linear functional observers," *IEEE Trans. Automatic Control*, 55(5):1268–1273, 2010; T. Fernando, L. Jennings and H. Trinh, "Functional observability," *Proc. 5th IEEE ICIAfS*, Colombo, Sri Lanka, pp. 421–423, 2010.
+- T. Fernando, "A Minimum-Order Functional Observer Beyond the Darouach and Luenberger Constructions," arXiv:2609.33615, 2026; "Complete Characterization of Minimum-Order Functional Observers from Darouach to Luenberger," arXiv:2609.37992, 2026.
 
 ## 15. Licence
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Documentation: a figure showing where FODC fits, from Luenberger (1966) to Darouach (2000) to Fernando (2026), with references, in the README (§ Where FODC fits) and the user guide (§1). Source: `docs/FODC_overview_theory.tex`.
+- README: the observer output is written ẑ = [I 0](w + Ey), as everywhere else.
+
 ## V1.0.5 (7 Dec 2026)
 
 The V1.0.4 release on GitHub was published without its files; V1.0.5 contains the same changes, with the files. The release packages are the same as those built for V1.0.4.
