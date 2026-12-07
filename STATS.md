@@ -4,13 +4,13 @@ Updated daily from GitHub. Last update: **2026-12-07**. Data since 2026-12-02.
 
 | Since 2026-12-02 | |
 |---|---|
-| Page views | 288 |
+| Page views | 293 |
 | Distinct visitors in the last 14 days (each counted once) | 22 |
-| Repository clones (includes Colab sessions and automatic builds) | 377 |
+| Repository clones (includes Colab sessions and automatic builds) | 380 |
 | Release downloads (GitHub, packages) | 26 |
 | Google Colab sessions (all versions) | 11 |
 | Zenodo downloads (to 2026-12-07) | 4 |
-| Zenodo views (to 2026-12-07) | 22 |
+| Zenodo views (to 2026-12-07) | 23 |
 
 ## Weekly views and clones
 
@@ -19,12 +19,12 @@ xychart-beta
     title "Page views per week"
     x-axis ["W49"]
     y-axis "views"
-    bar [288]
+    bar [293]
 ```
 
 | Week | Views | Unique visitors (sum of daily) | Clones | Unique cloners (sum of daily) |
 |---|---|---|---|---|
-| 2026-W49 | 288 | 26 | 377 | 154 |
+| 2026-W49 | 293 | 27 | 380 | 157 |
 
 ## Day by day (last 14 days)
 
@@ -32,6 +32,7 @@ xychart-beta
 
 | Date | Views | Visitors | New | Returning |
 |---|---|---|---|---|
+| 2026-12-06 | 5 | 1 | 0 | 1 |
 | 2026-12-05 | 30 | 5 | 4 | 1 |
 | 2026-12-04 | 33 | 3 | 1 | 2 |
 | 2026-12-03 | 67 | 11 | – | – |
@@ -68,7 +69,7 @@ Current version, **v1.0.3**: **6** sessions.
 
 | Site | Views | Downloads | As of |
 |---|---|---|---|
-| Zenodo | 22 | 4 | 2026-12-07 |
+| Zenodo | 23 | 4 | 2026-12-07 |
 
 ## Links from other sites (last 14 days)
 
@@ -84,9 +85,9 @@ Visitors who arrived by clicking a link on another website. Visitors who type th
 
 | Page | Views | Unique visitors |
 |---|---|---|
-| `/tyronefernando00-design/FODC` | 128 | 19 |
-| `/tyronefernando00-design/FODC/blob/stats/STATS.md` | 52 | 3 |
-| `/tyronefernando00-design/FODC/tree/stats` | 28 | 2 |
+| `/tyronefernando00-design/FODC` | 129 | 19 |
+| `/tyronefernando00-design/FODC/blob/stats/STATS.md` | 55 | 3 |
+| `/tyronefernando00-design/FODC/tree/stats` | 29 | 2 |
 | `/tyronefernando00-design/FODC/tree/main` | 18 | 3 |
 | `/tyronefernando00-design/FODC/discussions` | 14 | 5 |
 | `/tyronefernando00-design/FODC/blob/main/ROADMAP.md` | 12 | 1 |
