@@ -27,6 +27,8 @@ Given a linear system ẋ = Ax + Bu, y = Cx, and a functional z = Lx to estimate
 
 **Luenberger (1966)** estimates the unmeasured part of the state with an observer of order n − p. **Darouach (2000)** gave the conditions for an observer of the same order r as the functional z = Lx. **Functional observability** decides whether z can be estimated by an observer of some order: it was defined by Fernando, Trinh and Jennings (IEEE TAC, 2010), and its rank condition is given in Fernando, Jennings and Trinh (ICIAfS, 2010). **FODC (Fernando, 2026)** finds that order: it certifies the minimum order q_min, between r and n₀ − p (n₀ = rank 𝒪_C, the dimension of the observable subsystem), and returns the augmented functional 𝓛 = [L; R] to which Darouach's design is then applied. Luenberger's and Darouach's observers are the two ends of this range.
 
+Luenberger's and Darouach's routes can each stop in two ways before reaching a minimal observer; FODC stops only when z is not functionally observable, that is, when no functional observer exists.
+
 - D. G. Luenberger, "Observers for multivariable systems," *IEEE Trans. Automatic Control*, 11(2):190–197, 1966. [doi:10.1109/TAC.1966.1098323](https://doi.org/10.1109/TAC.1966.1098323)
 - M. Darouach, "Existence and design of functional observers for linear systems," *IEEE Trans. Automatic Control*, 45(5):940–943, 2000. [doi:10.1109/9.855556](https://doi.org/10.1109/9.855556)
 - T. Fernando, H. Trinh and L. Jennings, "Functional observability and the design of minimum order linear functional observers," *IEEE Trans. Automatic Control*, 55(5):1268–1273, 2010; T. Fernando, L. Jennings and H. Trinh, "Functional observability," *Proc. 5th IEEE ICIAfS*, Colombo, Sri Lanka, pp. 421–423, 2010.

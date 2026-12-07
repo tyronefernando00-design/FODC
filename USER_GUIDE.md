@@ -37,6 +37,8 @@ The theory is in the papers listed in §14. The figure shows where FODC fits: Lu
 
 ![Functional observers: from Luenberger (1966) to Darouach (2000) to Fernando (2026)](docs/FODC_where_it_fits_v4.png)
 
+Luenberger's and Darouach's routes can each stop in two ways before reaching a minimal observer; FODC stops only when z is not functionally observable, that is, when no functional observer exists.
+
 ## 2. Requirements
 
 - **MATLAB** R2019b or later. FODC uses `jsonencode`, `jsondecode` and `string` functions.
