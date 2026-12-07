@@ -207,7 +207,7 @@ def _json_mat(m):
 
 
 def _form_label(form):
-    """Display name only: the STANDARD realization is the standard form zhat=[I_r 0]w+E y."""
+    """Display name only: the STANDARD realization is the standard form zhat=[I_r 0](w+E y)."""
     return str(form).replace('STANDARD','Standard').replace('standard','standard')
 
 
@@ -672,7 +672,7 @@ def _pre_accepted(pre):
 
 
 def _run_standard_stage(result,A,B,C,L,Lcal,ob,limit,max_err,attempts,allow_pole_selection=True,pre=None):
-    """V5.23: deliver the STANDARD observer form (zhat = [I_r 0] w + E y) with optimized parameters.
+    """V5.23: deliver the STANDARD observer form (zhat = [I_r 0] (w + E y)) with optimized parameters.
 
     1. every exact observer found at the requested poles is converted to standard form
        (balanced and modal coordinates, exact power-of-two minimax on the auxiliary rows);
@@ -749,7 +749,7 @@ def _run_standard_stage(result,A,B,C,L,Lcal,ob,limit,max_err,attempts,allow_pole
 def format_standard_observer(R):
     st=R.get('standard_stage') or {}; o=R.get('standard_observer')
     out=['FODC V1.0 — STANDARD OBSERVER FORM','='*70,
-         'Equations:  wdot = N w + J y + H u ;  zhat = [I_r 0] w + E y   (first r states plus E y estimate L x)',
+         'Equations:  wdot = N w + J y + H u ;  zhat = [I_r 0] (w + E y)   (w + E y estimates Lcal x; first r rows estimate L x)',
          '            P = Lcal - E C,  P A - N P - J C = 0,  H = P B,  first r rows of Lcal = L',
          'Status: '+str(st.get('status')),
          'Requested poles: '+', '.join(st.get('requested_poles',[]))]
@@ -763,7 +763,7 @@ def format_standard_observer(R):
                 'Built from: '+str(o.get('source'))+' via '+str(o.get('construction'))]
         for k in ('N','J','H'):
             out += [f'\n{k} =',_decimal_matrix_table(sp.Matrix(o[k]))]
-        out += ['\nE (r x p; auxiliary rows are zero) =',_decimal_matrix_table(sp.Matrix(o['E'])[:o['r'],:])]
+        out += ['\nE (q x p; rows r+1..q are zero) =',_decimal_matrix_table(sp.Matrix(o['E']))]
         out.append('\nExact checks: '+', '.join(f"{k}={'PASS' if v else 'FAIL'}" for k,v in o['checks'].items()))
     else:
         b=st.get('best_not_accepted')

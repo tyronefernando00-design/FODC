@@ -251,16 +251,15 @@ def _observer_record(json_obs, r, *, source, accepted, notes=None):
         if k not in json_obs:
             continue
         M = _stored(json_obs[k])
-        if k == 'E' and M.rows > r:
-            M = M[:r, :]                       # standard form: auxiliary rows of E are zero
         mats[k] = {'shape': [M.rows, M.cols], 'rows': [[str(x) for x in row] for row in M.tolist()]}
         dbl[k] = _float_matrix(M)
     def mx(*keys):
         vals = [abs(v) for k in keys if dbl.get(k) for row in dbl[k] for v in row]
         return max(vals) if vals else 0.0
     rec = {'form': 'STANDARD',
-           'equations': 'wdot = N*w + J*y + H*u ;  zhat = [I_r 0]*w + E*y  '
-                        '(first r observer states plus E*y estimate z = L*x)',
+           'equations': 'wdot = N*w + J*y + H*u ;  zhat = [I_r 0]*(w + E*y)  '
+                        '(w + E*y estimates Lcal*x; its first r rows estimate z = L*x; '
+                        'rows r+1..q of E are zero)',
            'poles': list(json_obs.get('poles', [])),
            'source': source,
            'accepted': bool(accepted),
@@ -313,7 +312,7 @@ def _best_note(so):
 
 
 def _fallback_from_exact(out, r):
-    """The certified exact design is already in standard form (zhat = [I_r 0] w + E y)."""
+    """The certified exact design is already in standard form (zhat = [I_r 0] (w + E y))."""
     obs = {k: out[k] for k in ('N', 'J', 'H', 'E', 'P', 'Lcal') if k in out}
     obs['poles'] = out.get('poles') or out.get('requested_poles') or []
     obs['exact_checks'] = out.get('checks') or out.get('exact_checks') or {}

@@ -4,7 +4,7 @@
 % right-click FODC_tutorial.m in the Current Folder browser > Open as Live Script.
 %
 % System:    xdot = A x + B u,   y = C x,   z = L x   (z: the functionals to estimate)
-% Observer:  wdot = N w + J y + H u,   zhat = [I_r 0] w + E y
+% Observer:  wdot = N w + J y + H u,   zhat = [I_r 0] (w + E y)
 %
 % FODC certifies the minimum observer order q_min in exact arithmetic, designs an
 % exact observer of that order and checks it. No toolboxes are needed.
@@ -42,7 +42,7 @@ f = @(t,s) [A*s(1:8) + B*u(t);                       % plant
 s0 = [randn(8,1); zeros(q,1)];      % unknown plant state, observer starts at zero
 [t,s] = ode45(f,[0 8],s0);
 z    = (L*s(:,1:8)')';
-zhat = ([eye(r) zeros(r,q-r)]*s(:,9:end)' + O.E*C*s(:,1:8)')';
+zhat = ([eye(r) zeros(r,q-r)]*(s(:,9:end)' + O.E*C*s(:,1:8)'))';
 figure; plot(t,z,'-',t,zhat,'--'); grid on
 xlabel('t'); legend('z_1','z_2','zhat_1','zhat_2');
 title(sprintf('Functional observer of order %d: zhat converges to z',q));

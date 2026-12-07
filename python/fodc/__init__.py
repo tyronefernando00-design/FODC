@@ -9,7 +9,7 @@ Certified minimum-order functional observers, computed exactly.
     sim = res.simulate(t)                  # check that zhat converges to z = L x
 
 System:    xdot = A x + B u,   y = C x,   z = L x
-Observer:  wdot = N w + J y + H u,   zhat = [I_r 0] w + E y
+Observer:  wdot = N w + J y + H u,   zhat = [I_r 0] (w + E y)
 
 The Python interface runs the same FODC Solver as FODC.m (MATLAB), so both give the same
 certified results.  Copyright (c) 2026 Tyrone Fernando.  BSD 3-Clause licence.

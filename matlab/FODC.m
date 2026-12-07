@@ -9,8 +9,9 @@ function results = FODC(varargin)
 %
 % System:   xdot = A x + B u,   y = C x,   z = L x  (the functional to estimate)
 % Observer (standard form):
-%           wdot = N w + J y + H u,      zhat = [I_r 0] w + E y
-% The first r observer states plus E*y estimate z = L*x.
+%           wdot = N w + J y + H u,      zhat = [I_r 0] (w + E y)
+% w + E*y estimates Lcal*x; its first r rows estimate z = L*x.
+% E is q x p, and its rows r+1..q are zero.
 %
 % FODC writes a JSON request, runs the standalone executable FODC Solver
 % (FODC_Solver, a frozen Python program; Python is NOT needed on this
@@ -604,7 +605,7 @@ end
 function displayObserver(o,~)
     fprintf('Order q = %d,  r = %d\n',o.order,o.r);
     fprintf('Poles: %s\n',poleText(o.poles));
-    fprintf('Observer:  wdot = N*w + J*y + H*u,   zhat = [I_r 0]*w + E*y\n');
+    fprintf('Observer:  wdot = N*w + J*y + H*u,   zhat = [I_r 0]*(w + E*y)\n');
     fprintf('Design:    %s\n',char(o.source));
     fprintf('Values:    computed exactly (rational strings, in .exact); shown below rounded\n');
     names = {'N','J','H','E'};
@@ -618,7 +619,7 @@ function displayObserver(o,~)
         end
     end
     if ~isempty(o.Lcal) || (isstruct(o.exact) && isfield(o.exact,'Lcal'))
-        fprintf('\nLcal =   (augmented functional: first r rows = L; w + [E;0]*y estimates Lcal*x)\n');
+        fprintf('\nLcal =   (augmented functional: first r rows = L; w + E*y estimates Lcal*x)\n');
         if isempty(o.Lcal)
             fprintf('  (not representable in double; exact rational values in .exact.Lcal)\n');
         else

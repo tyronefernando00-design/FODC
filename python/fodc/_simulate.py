@@ -75,5 +75,5 @@ def simulate(result, t, u=None, x0=None, w0=None, use_custom=None, substeps=4):
     X, W = S[:, :n], S[:, n:]
     Y = X @ C.T
     Z = X @ L.T
-    Zhat = W[:, :r] + Y @ E.T
+    Zhat = (W + Y @ E.T)[:, :r]              # zhat = [I_r 0] (w + E y)
     return SimulationResult(t, X, W, Y, Z, Zhat)

@@ -89,7 +89,7 @@ def design(A, B=None, C=None, L=None, *, optimize_default_poles=True, pole_objec
     """Certify the minimum observer order q_min and design an exact observer of that order.
 
     System:    xdot = A x + B u,   y = C x,   z = L x   (z: the functionals to estimate)
-    Observer:  wdot = N w + J y + H u,   zhat = [I_r 0] w + E y
+    Observer:  wdot = N w + J y + H u,   zhat = [I_r 0] (w + E y)
 
     A state-space model may be given instead: design(sys, L), where sys is a
     python-control or SciPy StateSpace (continuous-time, D = 0).

@@ -4,7 +4,7 @@ The same tour as matlab/FODC_tutorial.m.  Run the whole file (python fodc_tutori
 or section by section in an IDE or a notebook (see fodc_tutorial.ipynb).
 
 System:    xdot = A x + B u,   y = C x,   z = L x   (z: the functionals to estimate)
-Observer:  wdot = N w + J y + H u,   zhat = [I_r 0] w + E y
+Observer:  wdot = N w + J y + H u,   zhat = [I_r 0] (w + E y)
 
 FODC certifies the minimum observer order q_min in exact arithmetic, designs an exact
 observer of that order and checks it.

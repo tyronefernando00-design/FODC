@@ -2,7 +2,7 @@
 
 Standard form (the framework's own observer form):
 
-    wdot = N w + J y + H u,     zhat = [I_r 0] w + E y,
+    wdot = N w + J y + H u,     zhat = [I_r 0] (w + E y),
     P = Lcal - E C,  P A - N P - J C = 0,  H = P B,  first r rows of Lcal = L,
     auxiliary rows of E = 0  (so zhat = w_1..r + E_r y).
 
@@ -439,11 +439,11 @@ def optimize_poles_standard(A, B, C, L, Lcal, base_poles, *, limit=2000, max_err
 
 def standard_json(st, json_mat):
     r = st.get('r') or st['E'].rows
-    return {'form': 'STANDARD', 'equations': 'wdot = N w + J y + H u ;  zhat = [I_r 0] w + E y ;  '
+    return {'form': 'STANDARD', 'equations': 'wdot = N w + J y + H u ;  zhat = [I_r 0] (w + E y) ;  '
             'P = Lcal - E C ;  P A - N P - J C = 0 ;  H = P B ;  first r rows of Lcal = L',
             'poles': [str(x) for x in st['poles']], 'source': st.get('source'), 'construction': st.get('construction'),
             **{k: json_mat(sp.Matrix(st[k])) for k in ('N', 'J', 'H', 'Lcal', 'P')},
-            'E': json_mat(sp.Matrix(st['E'])[:r, :]), 'E_note': 'r x p; the auxiliary rows of E are zero in standard form',
+            'E': json_mat(sp.Matrix(st['E'])), 'E_note': 'q x p; rows r+1..q (the auxiliary rows) are zero in standard form',
             'max_abs': {k: float(10**st['log10'][k]) if math.isfinite(st['log10'][k]) else 0.0
                         for k in ('N', 'J', 'H', 'E', 'Lcal')},
             'max_abs_NJHE': float(10**st['worst_log10']),

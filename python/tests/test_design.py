@@ -1,6 +1,6 @@
 """fodc.design / fodc.redesign against FODC Solver, mirroring the MATLAB tutorial and tests.
 Every observer is re-verified here, independently and exactly (SymPy):
-    P A - N P = J C,   H = P B,   L = [I_r 0] P + E C,   eig(N) = the poles."""
+    P A - N P = J C,   H = P B,   L = [I_r 0] (P + E C),   eig(N) = the poles."""
 import os
 import stat
 import sys
@@ -47,7 +47,9 @@ def verify_exactly(res, obs=None, poles=None):
     assert (P * A - N * P - J * C).is_zero_matrix, 'Sylvester equation P A - N P = J C'
     assert (H - P * B).is_zero_matrix, 'input equation H = P B'
     Ir = DomainMatrix.eye(r, QQ).hstack(DomainMatrix.zeros((r, q - r), QQ))
-    assert (Ir * P + E * C - L).is_zero_matrix, 'output equation L = [I 0] P + E C'
+    assert (Ir * (P + E * C) - L).is_zero_matrix, 'output equation L = [I 0] (P + E C)'
+    assert E.shape == (q, C.shape[0]), 'E is q x p'
+    assert E.to_Matrix()[r:, :].is_zero_matrix, 'rows r+1..q of E are zero'
     assert P.rank() == q
     if poles is not None:                      # small q only: compare characteristic polynomials
         lam = sympy.symbols('lam')
@@ -67,7 +69,7 @@ def test_paper1_example(quiet):
     assert res.audit == 'PASS'
     assert res.lower_bound['q_LB'] == 4 and res.lower_bound['n0'] == 7
     verify_exactly(res, poles=[-1, -2, -3, -4] if not res.poles_changed else None)
-    assert res.N.shape == (4, 4) and res.J.shape == (4, 2) and res.H.shape == (4, 2) and res.E.shape == (2, 2)
+    assert res.N.shape == (4, 4) and res.J.shape == (4, 2) and res.H.shape == (4, 2) and res.E.shape == (4, 2)
     assert 'q_min = 4' in res.summary()
 
 

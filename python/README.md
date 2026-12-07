@@ -9,7 +9,7 @@ and an exact observer of that order.
 
 ```
 System:    xdot = A x + B u,   y = C x,   z = L x      (z: the functionals to estimate)
-Observer:  wdot = N w + J y + H u,   zhat = [I_r 0] w + E y
+Observer:  wdot = N w + J y + H u,   zhat = [I_r 0] (w + E y)
 ```
 
 ## Quick start
@@ -158,7 +158,7 @@ pytest -m slow         # the larger reference systems (n = 15-27, a few minutes)
 
 The tests run the 24 reference systems of `FODC_acceptance_tests.m` and re-verify every
 observer independently in exact arithmetic (P A − N P = J C, H = P B,
-L = [I_r 0] P + E C, eigenvalues of N equal to the poles).
+L = [I_r 0] (P + E C), eigenvalues of N equal to the poles).
 
 ## Licence and citation
 

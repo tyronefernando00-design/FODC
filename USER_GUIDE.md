@@ -22,9 +22,9 @@ FODC finds the smallest observer that can do this, proves that it is the smalles
 3. **Checks that certificate independently.** A separate audit re-derives the proof from A, C and L.
 4. **Designs an observer of order q_min** in the standard form
 
-   ẇ = N w + J y + H u,  ẑ = [I_r 0] w + E y,
+   ẇ = N w + J y + H u,  ẑ = [I_r 0] (w + E y),
 
-   where r is the number of rows of L. The first r observer states plus E y estimate z. The observer is verified exactly: the Sylvester equation, the input matrix, the output equation and the poles. FODC also returns the augmented functional 𝓛 (`Lcal`) that the observer estimates; its first r rows are L (see §10).
+   where r is the number of rows of L. Here w + E y estimates 𝓛x, and its first r rows estimate z. E is q × p, and its rows r+1, …, q are zero. The observer is verified exactly: the Sylvester equation, the input matrix, the output equation and the poles. FODC also returns the augmented functional 𝓛 (`Lcal`) that the observer estimates; its first r rows are L (see §10).
 5. **Chooses default poles.** It starts from −1, −2, …, −q and moves them as little as needed to obtain well-scaled observer matrices.
 6. **Accepts your own poles.** You can redesign at poles you choose, and FODC never changes them.
 

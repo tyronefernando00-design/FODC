@@ -84,7 +84,9 @@ def _pole_array(pairs):
 class Observer:
     """One designed functional observer in standard form
 
-        wdot = N w + J y + H u,     zhat = [I_r 0] w + E y.
+        wdot = N w + J y + H u,     zhat = [I_r 0] (w + E y).
+
+    E is q x p; its rows r+1..q are zero, so w + E y estimates Lcal x.
 
     N, J, H, E, P, Lcal are float arrays (None if an entry is too large for float64; the
     exact value is in ``exact``); ``exact`` holds ExactMatrix values; ``checks`` the exact
@@ -145,7 +147,7 @@ class Observer:
     def summary(self):
         out = [f'Order q = {self.order},  r = {self.r}',
                f'Poles: {_pole_text(self.poles)}',
-               'Observer:  wdot = N*w + J*y + H*u,   zhat = [I_r 0]*w + E*y',
+               'Observer:  wdot = N*w + J*y + H*u,   zhat = [I_r 0]*(w + E*y)',
                f'Design:    {self.source}',
                'Values:    computed exactly (fractions, in .exact[...]); shown below rounded to 4 decimals']
         with np.printoptions(precision=4, suppress=True, linewidth=110):
@@ -155,7 +157,7 @@ class Observer:
                 out.append('  (not representable in float64; exact values in .exact["%s"])' % k
                            if m is None else str(m))
             if self.Lcal is not None or 'Lcal' in (self.exact or {}):
-                out.append('\nLcal =   (augmented functional: first r rows = L; w + [E;0]*y estimates Lcal*x)')
+                out.append('\nLcal =   (augmented functional: first r rows = L; w + E*y estimates Lcal*x)')
                 out.append('  (not representable in float64; exact values in .exact["Lcal"])'
                            if self.Lcal is None else str(self.Lcal))
         if self.float64_transfer_error is not None:
