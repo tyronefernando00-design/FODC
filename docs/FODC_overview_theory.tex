@@ -57,7 +57,7 @@
   \src{arXiv:2609.33615, arXiv:2609.37992}};
 
 % ---- functional observability -------------------------------------
-\node[box=hist, minimum width=78mm, anchor=north] (fo) at ($(da.south)+(0,-8mm)$) {%
+\node[box=hl, fill=hl!12, line width=1.1pt, minimum width=78mm, anchor=north] (fo) at ($(da.south)+(0,-8mm)$) {%
   {\normalsize\bfseries Functional observability}\\[3pt]
   $\operatorname{rank}\sm{\mathcal{O}_C\\ \mathcal{O}_L}=\operatorname{rank}\mathcal{O}_C,\qquad
    \mathcal{O}_C=\sm{C\\ CA\\ \cdots\\ CA^{n-1}},\quad \mathcal{O}_L=\sm{L\\ LA\\ \cdots\\ LA^{n-1}},\quad n_0=\operatorname{rank}\mathcal{O}_C$\\[3pt]
@@ -78,19 +78,19 @@
 
 \coordinate (laneL) at ($(dc.north -| lu.south)$);
 
-% ---- block around the three lanes ------------------------------------
+% ---- lane bars ----------------------------------------------------
 \coordinate (topbar) at ($(dc.north)+(0,5mm)$);
 \coordinate (botbar) at ($(dc.south |- fodc.south)+(0,-6mm)$);
-\begin{scope}[on background layer]
-  \node[draw=hist, line width=1.2pt, fill=hist!5, rounded corners=4pt, inner sep=3mm,
-        fit=(topbar -| lu.west) (botbar -| fe.east) (fodc) (dc)] (blk) {};
-\end{scope}
 
 % ---- observer design -----------------------------------------------
-\node[box=result, minimum width=118mm, fill=result!12, line width=1.1pt, anchor=north] (od) at ($(blk.south)+(0,-7mm)$) {%
+\node[box=result, minimum width=118mm, fill=result!12, line width=1.1pt, anchor=north] (od) at ($(botbar)+(0,-7mm)$) {%
   {\normalsize\bfseries Observer design}\quad
   $PA - NP - JC = 0,\quad P = L - EC,\quad H = PB$\\[3pt]
   $\dot w = Nw + Jy + Hu,\qquad \hat z = [\,I_r\;\;0\,]\,(w + Ey),\qquad \hat z(t)\to z(t)$};
+
+% ---- legend -----------------------------------------------------------
+\node[anchor=north, font=\footnotesize, text=ink] at ($(od.south)+(0,-4mm)$)
+  {\textcolor{hl}{\rule{0.9em}{0.9em}}\; red: a minimal design stops here --- a condition fails, or Luenberger's route estimates more than $z = Lx$.};
 
 % ---- arrows ---------------------------------------------------------
 \coordinate (s1) at ($(sys.south)+(0,-3.5mm)$);
