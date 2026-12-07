@@ -1,7 +1,7 @@
 % Functional observers: from Luenberger (1966) to Darouach (2000) to Fernando (2026).
 % Standalone figure for the README and the user guide.
 % Build:  pdflatex FODC_overview_theory.tex
-%         pdftoppm -png -r 220 -singlefile FODC_overview_theory.pdf FODC_where_it_fits_v2   (bump the version in the name, and in README.md and USER_GUIDE.md, so browsers do not show a cached copy)
+%         pdftoppm -png -r 220 -singlefile FODC_overview_theory.pdf FODC_where_it_fits_v3   (bump the version in the name, and in README.md and USER_GUIDE.md, so browsers do not show a cached copy)
 \documentclass[border=6pt]{standalone}
 \usepackage{amsmath,amssymb}
 \usepackage[scaled]{helvet}
@@ -93,7 +93,7 @@
 
 % ---- legend -----------------------------------------------------------
 \node[anchor=north, font=\footnotesize, text=ink] at ($(od.south)+(0,-4mm)$)
-  {\textcolor{hl}{\rule{0.9em}{0.9em}}\; red: a minimal design stops here --- a condition fails, or the route may not be minimal (Luenberger).};
+  {\textcolor{hl}{\rule{0.9em}{0.9em}}\; red: a minimal design stops here if the box's condition fails; the Luenberger route is minimal only if $q_{\min} = n - p$.};
 
 % ---- arrows ---------------------------------------------------------
 \coordinate (s1) at ($(sys.south)+(0,-3.5mm)$);
