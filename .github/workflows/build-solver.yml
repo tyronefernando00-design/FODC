@@ -19,10 +19,6 @@ on:
           - 'Linux only'
           - 'Windows only'
           - 'macOS only'
-      release_tag:
-        description: 'Attach the packages to this (draft) release, e.g. v1.0.4; leave empty to skip'
-        type: string
-        default: ''
 
 permissions:
   contents: write
@@ -132,12 +128,6 @@ jobs:
         run: |
           h=$(python -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" FODC_V1.0_${{ matrix.label }}.zip)
           echo "::notice title=SHA-256 ${{ matrix.label }}::$h"
-      - name: Attach to draft release
-        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
-        working-directory: .
-        run: gh release upload "${{ inputs.release_tag }}" FODC_V1.0_${{ matrix.label }}.zip --clobber
-        env:
-          GH_TOKEN: ${{ github.token }}
       - name: Attach to release
         if: github.event_name == 'release'
         working-directory: .
