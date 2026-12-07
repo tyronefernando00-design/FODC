@@ -12,7 +12,7 @@ function exe = FODC_install(varargin)
 %                                  % downloaded (FODC_V1.0_<platform>.zip)
 %
 % FODC_install downloads the FODC V1.0 package for this computer from
-% https://github.com/tyronefernando00-design/FODC/releases/tag/v1.0.4
+% https://github.com/tyronefernando00-design/FODC/releases/tag/v1.0.5
 % (about 70 MB for macOS and Windows, 110 MB for Linux), checks its SHA-256
 % checksum, puts FODC Solver in the folder 'bin' next to this file, and runs
 % the solver's self-test. Supported: macOS on Apple silicon, Windows x64,
@@ -32,9 +32,9 @@ if ~isempty(iFile)
     localZip = args{iFile+1}; force = true;
     if ~exist(localZip,'file'); error('FODC:Usage','File not found: %s',localZip); end
 end
-tag   = 'v1.0.4';
+tag   = 'v1.0.5';
 repo  = 'https://github.com/tyronefernando00-design/FODC';
-% SHA-256 checksums of the V1.0.4 release packages.
+% SHA-256 checksums of the V1.0.5 release packages.
 sums  = struct( ...
     'macOS_arm64','9651a2d88b86ebf752f155522914acd3db7f88666954f6151d76770b9a2e4704', ...
     'Windows_x64','de8d6c7fdfe1dddd7336d1032ad92267c837a812c378f562dbb48b8dc5a14b79', ...

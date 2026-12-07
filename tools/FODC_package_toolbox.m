@@ -1,7 +1,7 @@
 function FODC_package_toolbox(outFolder)
 %FODC_PACKAGE_TOOLBOX  Build FODC.mltbx, the MATLAB toolbox for File Exchange and Add-Ons.
 %
-%   FODC_package_toolbox               % writes FODC_V1.0.3.mltbx in the current folder
+%   FODC_package_toolbox               % writes FODC_V1.0.5.mltbx in the current folder
 %   FODC_package_toolbox(outFolder)
 %
 % Run from a clone of the FODC repository (needs MATLAB R2023a or later).
@@ -9,7 +9,7 @@ function FODC_package_toolbox(outFolder)
 % FODC_install downloads the solver for the user's computer from the GitHub
 % release, which keeps the toolbox small and works on all platforms.
 %
-% Attach FODC_V1.0.3.mltbx to the GitHub release BEFORE File Exchange picks up
+% Attach FODC_V1.0.5.mltbx to the GitHub release BEFORE File Exchange picks up
 % the release; otherwise File Exchange serves the source code instead.
 
 if nargin < 1; outFolder = pwd; end
@@ -26,7 +26,7 @@ copyfile(fullfile(root,'README.md'),stage);
 % A fixed identifier, so that later versions update the same toolbox.
 opts = matlab.addons.toolbox.ToolboxOptions(stage,'a3d1f6c2-9b47-4e58-8f0e-5c2b7d91e4a6');
 opts.ToolboxName      = 'FODC';
-opts.ToolboxVersion   = '1.0.3';
+opts.ToolboxVersion   = '1.0.5';
 opts.AuthorName       = 'Tyrone Fernando';
 opts.AuthorEmail      = 'tyrone.fernando@uwa.edu.au';
 opts.AuthorCompany    = 'The University of Western Australia';
@@ -41,7 +41,7 @@ opts.SupportedPlatforms.Win64        = true;
 opts.SupportedPlatforms.Glnxa64      = true;
 opts.SupportedPlatforms.Maci64       = true;
 opts.SupportedPlatforms.MatlabOnline = false;
-opts.OutputFile = fullfile(outFolder,'FODC_V1.0.3.mltbx');
+opts.OutputFile = fullfile(outFolder,'FODC_V1.0.5.mltbx');
 matlab.addons.toolbox.packageToolbox(opts);
 fprintf('Wrote %s\n',opts.OutputFile);
 end

@@ -1,5 +1,9 @@
 # Changelog
 
+## V1.0.5 (7 Dec 2026)
+
+The V1.0.4 release on GitHub was published without its files; V1.0.5 contains the same changes, with the files. The release packages are the same as those built for V1.0.4.
+
 ## V1.0.4 (7 Dec 2026)
 
 FODC Solver update: E is now reported as the full q × p matrix. The observers FODC computes are unchanged. `FODC_install` now downloads the V1.0.4 packages.
