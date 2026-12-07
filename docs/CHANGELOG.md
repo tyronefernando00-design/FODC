@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## V1.0.4 (7 Dec 2026)
+
+FODC Solver update: E is now reported as the full q × p matrix. The observers FODC computes are unchanged. `FODC_install` now downloads the V1.0.4 packages.
 
 - **Output (changes the size of E):** E is now the full q × p matrix, and the observer output is written ẑ = [I_r 0](w + Ey), matching the papers. Rows r+1, …, q of E are zero in FODC's standard form, so the observer itself is unchanged: w + Ey estimates 𝓛x and its first r rows estimate z = Lx. Previously FODC returned only the first r rows of E (r × p) with ẑ = [I_r 0]w + Ey. Code that used `E` as r × p should use `E(1:r,:)` (MATLAB) or `E[:r]` (Python), or apply [I_r 0] to w + Ey. Updated in the solver output, `FODC.m`, the Python interface and simulator, the tutorials, the Colab notebook, the user guide and the tests.
 - Citation: the software DOI is now the Zenodo all-versions DOI 10.5281/zenodo.24741679, which always resolves to the latest release (previously the v1.0.0 DOI 10.5281/zenodo.24741680). Updated in the README, `CITATION.cff`, `FODC('version')`, `fodc.CITATION` and the Colab notebook.
