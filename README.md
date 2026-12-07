@@ -8,9 +8,11 @@
 
 [![Latest release](https://img.shields.io/github/v/release/tyronefernando00-design/FODC?label=release)](https://github.com/tyronefernando00-design/FODC/releases/latest)
 [![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Ftyronefernando00-design%2FFODC%2Fstats%2Fbadge_downloads.json)](https://github.com/tyronefernando00-design/FODC/blob/stats/STATS.md)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24741680.svg)](https://doi.org/10.5281/zenodo.24741680)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24741679.svg)](https://doi.org/10.5281/zenodo.24741679)
 [![Licence: BSD-3-Clause](https://img.shields.io/badge/licence-BSD--3--Clause-blue)](LICENSE.txt)
 · [Usage statistics](https://github.com/tyronefernando00-design/FODC/blob/stats/STATS.md)
+
+> **Got FODC from Zenodo?** The Zenodo archive holds the source code of a release. The ready-to-run packages for Windows, macOS and Linux, with FODC Solver included, are on [GitHub Releases](https://github.com/tyronefernando00-design/FODC/releases/latest).
 
 Given a linear system ẋ = Ax + Bu, y = Cx, and a functional z = Lx to estimate, FODC:
 
@@ -80,7 +82,7 @@ If you use FODC in published work, please cite the two papers (the theory behind
 
 1. T. Fernando, "A Minimum-Order Functional Observer Beyond the Darouach and Luenberger Constructions," [arXiv:2609.33615](https://arxiv.org/abs/2609.33615), 2026.
 2. T. Fernando, "Complete Characterization of Minimum-Order Functional Observers from Darouach to Luenberger," [arXiv:2609.37992](https://arxiv.org/abs/2609.37992), 2026.
-3. T. Fernando, *FODC: Functional Observer Design Calculator*, version 1.0, 2026, [doi:10.5281/zenodo.24741680](https://doi.org/10.5281/zenodo.24741680).
+3. T. Fernando, *FODC: Functional Observer Design Calculator*, version 1.0, 2026, [doi:10.5281/zenodo.24741679](https://doi.org/10.5281/zenodo.24741679).
 
 Machine-readable details are in [`CITATION.cff`](CITATION.cff).
 

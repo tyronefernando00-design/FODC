@@ -79,7 +79,7 @@ function results = FODC(varargin)
 %   T. Fernando, "Complete Characterization of Minimum-Order Functional
 %   Observers from Darouach to Luenberger", arXiv:2609.37992, 2026,
 %   and the software: T. Fernando, "FODC: Functional Observer Design
-%   Calculator", version 1.0, 2026, doi:10.5281/zenodo.24741680.
+%   Calculator", version 1.0, 2026, doi:10.5281/zenodo.24741679.
 %
 % RESULTS fields: N, J, H, E, P, Lcal, poles (double), minimumOrder,
 % functionallyObservable, status, default (observer struct with exact
@@ -96,7 +96,7 @@ function results = FODC(varargin)
         fprintf('Certified minimum-order functional observers, computed exactly\n');
         fprintf('Copyright (c) 2026 Tyrone Fernando. BSD 3-Clause licence (LICENSE.txt).\n');
         fprintf('Please cite: T. Fernando, arXiv:2609.33615 and arXiv:2609.37992;\n');
-        fprintf('software: doi:10.5281/zenodo.24741680.\n');
+        fprintf('software: doi:10.5281/zenodo.24741679.\n');
         return
     end
     if nargin < 1

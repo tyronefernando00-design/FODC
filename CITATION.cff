@@ -1,10 +1,10 @@
 cff-version: 1.2.0
 message: "If you use FODC in published work, please cite the software and the papers below."
 title: "FODC: Functional Observer Design Calculator"
-abstract: "Certified minimum-order functional observers for linear time-invariant systems, computed exactly."
+abstract: "Certified minimum-order functional observers for linear time-invariant systems, computed exactly. This archive holds the source code of the release; the ready-to-run packages for Windows, macOS and Linux, with FODC Solver included, are on GitHub Releases: https://github.com/tyronefernando00-design/FODC/releases/latest"
 version: "1.0.3"
 date-released: 2026-12-02
-doi: "10.5281/zenodo.24741680"
+doi: "10.5281/zenodo.24741679"
 license: BSD-3-Clause
 repository-code: "https://github.com/tyronefernando00-design/FODC"
 authors:
