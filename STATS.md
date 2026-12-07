@@ -1,16 +1,16 @@
 # FODC usage statistics
 
-Updated daily from GitHub. Last update: **2026-12-07**. Data since 2026-12-02.
+Updated daily from GitHub. Last update: **2026-12-08**. Data since 2026-12-02.
 
 | Since 2026-12-02 | |
 |---|---|
 | Page views | 293 |
 | Distinct visitors in the last 14 days (each counted once) | 22 |
 | Repository clones (includes Colab sessions and automatic builds) | 380 |
-| Release downloads (GitHub, packages) | 26 |
-| Google Colab sessions (all versions) | 11 |
-| Zenodo downloads (to 2026-12-07) | 4 |
-| Zenodo views (to 2026-12-07) | 23 |
+| Release downloads (GitHub, packages) | 36 |
+| Google Colab sessions (all versions) | 15 |
+| Zenodo downloads (to 2026-12-08) | 4 |
+| Zenodo views (to 2026-12-08) | 23 |
 
 ## Weekly views and clones
 
@@ -43,7 +43,7 @@ xychart-beta
 | Release | File | Downloads |
 |---|---|---|
 | v1.0.0 | FODC_V1.0.mltbx (MATLAB toolbox; not in the total) | 3 |
-| v1.0.0 | FODC_V1.0_Linux_x64.zip | 4 |
+| v1.0.0 | FODC_V1.0_Linux_x64.zip | 5 |
 | v1.0.0 | FODC_V1.0_Windows_x64.zip | 6 |
 | v1.0.0 | FODC_V1.0_macOS_arm64.zip | 1 |
 | v1.0.1 | FODC_V1.0.1.mltbx (MATLAB toolbox; not in the total) | 3 |
@@ -53,23 +53,28 @@ xychart-beta
 | v1.0.3 | FODC_V1.0.3.mltbx (MATLAB toolbox; not in the total) | 3 |
 | v1.0.3 | FODC_V1.0_Linux_x64.zip | 3 |
 | v1.0.3 | FODC_V1.0_Windows_x64.zip | 4 |
-| v1.0.3 | FODC_V1.0_macOS_arm64.zip | 4 |
+| v1.0.3 | FODC_V1.0_macOS_arm64.zip | 5 |
+| v1.0.5 | FODC_V1.0.5.mltbx (MATLAB toolbox; not in the total) | 3 |
+| v1.0.5 | FODC_V1.0_Linux_x64.zip | 2 |
+| v1.0.5 | FODC_V1.0_Windows_x64.zip | 2 |
+| v1.0.5 | FODC_V1.0_macOS_arm64.zip | 4 |
 
 ## Google Colab sessions by version
 
-Current version, **v1.0.3**: **6** sessions.
+Current version, **v1.0.5**: **3** sessions.
 
 | Earlier version | Sessions |
 |---|---|
 | v1.0.0 | 3 |
 | v1.0.1 | 2 |
-| **All versions** | **11** |
+| v1.0.3 | 7 |
+| **All versions** | **15** |
 
 ## Zenodo and MATLAB File Exchange (totals to date)
 
 | Site | Views | Downloads | As of |
 |---|---|---|---|
-| Zenodo | 23 | 4 | 2026-12-07 |
+| Zenodo | 23 | 4 | 2026-12-08 |
 
 ## Links from other sites (last 14 days)
 
