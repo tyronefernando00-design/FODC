@@ -39,6 +39,26 @@ The theory is in the papers listed in §14. The figure shows where FODC fits: Lu
 
 Luenberger's and Darouach's routes can each stop in two ways before reaching a minimal observer; FODC stops only when z is not functionally observable, that is, when no functional observer exists.
 
+### Benchmark results: where each route stops
+
+FODC was run on 2,000 test systems in four categories. The table counts the systems for which each route reaches a **minimal** observer.
+
+| Benchmark | Systems | Invalid input | Not FO | FO | Luenberger (1966) | Darouach (2000) | Fernando (2026), FODC |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Random dense | 1,000 | 1 | 0 | 999 | 255/999 | 152/999 | **999/999** |
+| Large random | 100 | 0 | 0 | 100 | 20/100 | 0/100 | **100/100** |
+| Sensor selection | 300 | 0 | 79 | 221 | 48/221 | 32/221 | **221/221** |
+| Structured | 600 | 0 | 43 | 557 | 99/557 | 97/557 | **557/557** |
+| **Total** | **2,000** | **1** | **122** | **1,877** | **422/1,877** | **281/1,877** | **1,877/1,877** |
+| **%** | 100% | 0.05% | 6.1% | 93.9% | 22.5% | 15.0% | **100%** |
+
+- **Random dense:** dense random integer systems, n = 5–30; generic, all observable.
+- **Large random:** dense random integers, n = 20–30; tests scaling.
+- **Sensor selection:** each sensor measures one state (rows of C are unit vectors); dense, sparse and network-like A.
+- **Structured:** decimal and sparse data, mass-spring chains, block-diagonal subsystems, repeated eigenvalues, unobservable systems, functionals built from C, CA, CA² (low orders expected).
+
+FO: functionally observable. Invalid input: rank [C; L] < p + r. Systems that are not FO have no observer of any order, so no route can succeed. Route percentages are of the FO systems; the other percentages are of all systems. Every certificate is exact and passed FODC's independent audit. The generators of the large, sensor and structured sets, with their seeds, are in [`benchmarks/`](benchmarks/).
+
 ## 2. Requirements
 
 - **MATLAB** R2019b or later. FODC uses `jsonencode`, `jsondecode` and `string` functions.
