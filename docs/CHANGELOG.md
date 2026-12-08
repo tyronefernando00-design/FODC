@@ -4,7 +4,7 @@
 
 - Documentation: a figure showing where FODC fits, from Luenberger (1966) to Darouach (2000) to Fernando (2026), with references, in the README (§ Where FODC fits) and the user guide (§1). Source: `docs/FODC_overview_theory.tex`.
 - README: the observer output is written ẑ = [I 0](w + Ey), as everywhere else.
-- Documentation: a figure showing how FODC certifies the minimum order q_min (orders q₀ to n₀ − p, each decided exactly), in the user guide (§9), linked from the README. Source: `docs/FODC_how_qmin.tex`.
+- Documentation: a figure showing how FODC certifies the minimum order q_min (orders q₀ to n₀ − p, each decided exactly), in the user guide (§9). The README shows the axis part of the figure and links to §9. Sources: `docs/FODC_how_qmin.tex`, `docs/FODC_how_qmin_axis.tex`.
 - README and user guide: benchmark results on 2,000 systems, showing where each route reaches a minimal observer.
 
 ## V1.0.5 (7 Dec 2026)

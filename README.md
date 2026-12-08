@@ -54,7 +54,9 @@ FODC was run on 2,000 test systems in four categories. The table counts the syst
 
 FO: functionally observable. Invalid input: rank [C; L] < p + r. Systems that are not FO have no observer of any order, so no route can succeed. Route percentages are of the FO systems; the other percentages are of all systems. Every certificate is exact and passed FODC's independent audit. The generators of the large, sensor and structured sets, with their seeds, are in [`benchmarks/`](benchmarks/).
 
-How FODC proves that the order it returns is the minimum is explained, with a figure, in [§9 of the user guide](USER_GUIDE.md#9-how-q_min-is-certified).
+![How FODC certifies the minimum order q_min](docs/FODC_how_qmin_axis_v1.png)
+
+Every order from q₀ to n₀ − p is decided exactly, so the q_min that FODC reports is certified. The full figure and details are in [§9 of the user guide](USER_GUIDE.md#9-how-q_min-is-certified).
 
 FODC can be used in three ways:
 
