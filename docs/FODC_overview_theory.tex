@@ -1,7 +1,7 @@
 % Functional observers: from Luenberger (1966) to Darouach (2000) to Fernando (2026).
 % Standalone figure for the README and the user guide.
 % Build:  pdflatex FODC_overview_theory.tex
-%         pdftoppm -png -r 220 -singlefile FODC_overview_theory.pdf FODC_where_it_fits_v4   (bump the version in the name, and in README.md and USER_GUIDE.md, so browsers do not show a cached copy)
+%         pdftoppm -png -r 220 -singlefile FODC_overview_theory.pdf FODC_where_it_fits_v5   (bump the version in the name, and in README.md and USER_GUIDE.md, so browsers do not show a cached copy)
 \documentclass[border=6pt]{standalone}
 \usepackage{amsmath,amssymb}
 \usepackage[scaled]{helvet}
@@ -14,6 +14,9 @@
 \definecolor{hl}{HTML}{C0392B}
 \definecolor{hist}{HTML}{2F6DB5}
 \definecolor{result}{HTML}{2E7D4F}
+\definecolor{rlu}{HTML}{7B3FA0}   % Luenberger route
+\definecolor{rda}{HTML}{2F6DB5}   % Darouach route
+\definecolor{rfe}{HTML}{C8551B}   % Fernando route
 
 \newcommand{\sm}[1]{\left(\begin{smallmatrix}#1\end{smallmatrix}\right)}
 \newcommand{\src}[1]{{\footnotesize\itshape\color{ink!70}#1}}
@@ -22,6 +25,7 @@
   box/.style={rounded corners=3pt, draw=#1, line width=0.8pt, fill=#1!7,
               align=center, inner sep=5pt, drop shadow={opacity=0.12}},
   arr/.style={-{Stealth[length=2.6mm]}, line width=1pt, draw=#1},
+  rl/.style={line width=1pt, draw=#1},
   lbl/.style={font=\footnotesize\itshape, text=#1, align=center},
 }
 
@@ -93,31 +97,40 @@
 % ---- legend -----------------------------------------------------------
 \node[anchor=north, font=\footnotesize, text=ink, align=left] at ($(od.south)+(0,-4mm)$)
   {\textcolor{hl}{\rule{0.9em}{0.9em}}\; red: a minimal design stops here if the box's condition fails; the Luenberger route is minimal only if $q_{\min} = n - p$.\\[1pt]
-   \phantom{\rule{0.9em}{0.9em}}\; Ways a minimal design can stop: Luenberger~2, Darouach~2, Fernando~1 (only when no functional observer exists).};
+   \phantom{\rule{0.9em}{0.9em}}\; Ways a minimal design can stop: {\color{rlu}\rule[0.25em]{1em}{1pt}\,Luenberger~2}, {\color{rda}\rule[0.25em]{1em}{1pt}\,Darouach~2}, {\color{rfe}\rule[0.25em]{1em}{1pt}\,Fernando~1} (only when no functional observer exists).};
 
-% ---- arrows ---------------------------------------------------------
+% ---- route arrows: Luenberger (rlu), Darouach (rda), Fernando (rfe) ----
+% shared stretches are drawn as three parallel lines, offset by \dd
+\def\dd{1.5mm}
 \coordinate (s1) at ($(sys.south)+(0,-3.5mm)$);
-\draw[line width=1pt, ink] (sys.south) -- (s1);
-\draw[arr=ink] (s1) -| (lu.north);
-\draw[arr=ink] (s1) -- (da.north);
-\draw[arr=ink] (s1) -| (fe.north);
+\draw[rl=rlu] ($(sys.south)+(-\dd,0)$) -- ($(s1)+(-\dd,0)$);
+\draw[rl=rda] (sys.south) -- (s1);
+\draw[rl=rfe] ($(sys.south)+(\dd,0)$) -- ($(s1)+(\dd,0)$);
+\draw[arr=rlu] ($(s1)+(-\dd,0)$) -| (lu.north);
+\draw[arr=rda] (s1) -- (da.north);
+\draw[arr=rfe] ($(s1)+(\dd,0)$) -| (fe.north);
 
 \coordinate (m1) at ($(fo.north)+(0,3.5mm)$);
-\draw[line width=1pt, ink] (lu.south) |- (m1);
-\draw[line width=1pt, ink] (fe.south) |- (m1);
-\draw[line width=1pt, ink] (da.south) -- (m1);
-\draw[arr=ink] (m1) -- (fo.north);
+\draw[rl=rlu] (lu.south) |- ($(m1)+(-\dd,0)$);
+\draw[rl=rda] (da.south) -- (m1);
+\draw[rl=rfe] (fe.south) |- ($(m1)+(\dd,0)$);
+\draw[arr=rlu] ($(m1)+(-\dd,0)$) -- ($(fo.north)+(-\dd,0)$);
+\draw[arr=rda] (m1) -- (fo.north);
+\draw[arr=rfe] ($(m1)+(\dd,0)$) -- ($(fo.north)+(\dd,0)$);
 
-\draw[line width=1pt, ink] (fo.south) -- (topbar);
-\draw[arr=ink] (topbar) -- (dc.north);
-\draw[arr=ink] (topbar) -| (laneL);
-\draw[arr=ink] (topbar) -| (fodc.north);
+\draw[rl=rlu] ($(fo.south)+(-\dd,0)$) -- ($(topbar)+(-\dd,0)$);
+\draw[rl=rda] (fo.south) -- (topbar);
+\draw[rl=rfe] ($(fo.south)+(\dd,0)$) -- ($(topbar)+(\dd,0)$);
+\draw[arr=rlu] ($(topbar)+(-\dd,0)$) -| (laneL);
+\draw[arr=rda] (topbar) -- (dc.north);
+\draw[arr=rfe] ($(topbar)+(\dd,0)$) -| (fodc.north);
 
-\draw[line width=1pt, ink] (laneL) -- (botbar -| laneL);
-\draw[line width=1pt, ink] (dc.south) -- (botbar);
-\draw[line width=1pt, ink] (fodc.south) -- (botbar -| fodc.south);
-\draw[line width=1pt, ink] (botbar -| laneL) -- (botbar -| fodc.south);
-\draw[arr=ink] (botbar) -- (botbar |- od.north);
+\draw[rl=rlu] (laneL) |- ($(botbar)+(-\dd,0)$);
+\draw[rl=rda] (dc.south) -- (botbar);
+\draw[rl=rfe] (fodc.south) |- ($(botbar)+(\dd,0)$);
+\draw[arr=rlu] ($(botbar)+(-\dd,0)$) -- ($(botbar |- od.north)+(-\dd,0)$);
+\draw[arr=rda] (botbar) -- (botbar |- od.north);
+\draw[arr=rfe] ($(botbar)+(\dd,0)$) -- ($(botbar |- od.north)+(\dd,0)$);
 
 % ---- lane labels ------------------------------------------------------
 \node[lbl=hist, anchor=west] at ($(laneL)!0.5!(botbar -| laneL)+(1.5mm,0)$)
