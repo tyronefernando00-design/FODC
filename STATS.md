@@ -1,13 +1,13 @@
 # FODC usage statistics
 
-Updated daily from GitHub. Last update: **2026-12-08**. Data since 2026-12-02.
+Updated daily from GitHub. Last update: **2026-12-09**. Data since 2026-12-02.
 
 | Since 2026-12-02 | |
 |---|---|
-| Page views | 293 |
-| Distinct visitors in the last 14 days (each counted once) | 22 |
-| Repository clones (includes Colab sessions and automatic builds) | 380 |
-| Release downloads (GitHub, packages) | 36 |
+| Page views | 343 |
+| Distinct visitors in the last 14 days (each counted once) | 25 |
+| Repository clones (includes Colab sessions and automatic builds) | 560 |
+| Release downloads (GitHub, packages) | 37 |
 | Google Colab sessions (all versions) | 15 |
 | MATLAB File Exchange downloads (to 2026-12-08) | 5 |
 | Zenodo downloads (to 2026-12-08) | 4 |
@@ -18,13 +18,14 @@ Updated daily from GitHub. Last update: **2026-12-08**. Data since 2026-12-02.
 ```mermaid
 xychart-beta
     title "Page views per week"
-    x-axis ["W49"]
+    x-axis ["W49", "W50"]
     y-axis "views"
-    bar [293]
+    bar [293, 50]
 ```
 
 | Week | Views | Unique visitors (sum of daily) | Clones | Unique cloners (sum of daily) |
 |---|---|---|---|---|
+| 2026-W50 | 50 | 4 | 180 | 69 |
 | 2026-W49 | 293 | 27 | 380 | 157 |
 
 ## Day by day (last 14 days)
@@ -33,6 +34,7 @@ xychart-beta
 
 | Date | Views | Visitors | New | Returning |
 |---|---|---|---|---|
+| 2026-12-07 | 50 | 4 | 3 | 1 |
 | 2026-12-06 | 5 | 1 | 0 | 1 |
 | 2026-12-05 | 30 | 5 | 4 | 1 |
 | 2026-12-04 | 33 | 3 | 1 | 2 |
@@ -57,7 +59,7 @@ xychart-beta
 | v1.0.3 | FODC_V1.0_macOS_arm64.zip | 5 |
 | v1.0.5 | FODC_V1.0.5.mltbx (MATLAB toolbox; not in the total) | 3 |
 | v1.0.5 | FODC_V1.0_Linux_x64.zip | 2 |
-| v1.0.5 | FODC_V1.0_Windows_x64.zip | 2 |
+| v1.0.5 | FODC_V1.0_Windows_x64.zip | 3 |
 | v1.0.5 | FODC_V1.0_macOS_arm64.zip | 4 |
 
 ## Google Colab sessions by version
@@ -84,21 +86,21 @@ Visitors who arrived by clicking a link on another website. Visitors who type th
 
 | Site | Views | Unique visitors |
 |---|---|---|
-| github.com | 18 | 2 |
+| github.com | 24 | 3 |
+| teams.public.onecdn.static.microsoft | 3 | 2 |
 | mail.bit.edu.cn | 2 | 1 |
-| teams.public.onecdn.static.microsoft | 1 | 1 |
 
 ## Most viewed pages (last 14 days)
 
 | Page | Views | Unique visitors |
 |---|---|---|
-| `/tyronefernando00-design/FODC` | 129 | 19 |
-| `/tyronefernando00-design/FODC/blob/stats/STATS.md` | 55 | 3 |
-| `/tyronefernando00-design/FODC/tree/stats` | 29 | 2 |
-| `/tyronefernando00-design/FODC/tree/main` | 18 | 3 |
+| `/tyronefernando00-design/FODC` | 147 | 21 |
+| `/tyronefernando00-design/FODC/blob/stats/STATS.md` | 59 | 3 |
+| `/tyronefernando00-design/FODC/tree/stats` | 32 | 2 |
+| `/tyronefernando00-design/FODC/tree/main` | 26 | 3 |
 | `/tyronefernando00-design/FODC/discussions` | 14 | 5 |
 | `/tyronefernando00-design/FODC/blob/main/ROADMAP.md` | 12 | 1 |
-| `/tyronefernando00-design/FODC/releases` | 11 | 1 |
+| `/tyronefernando00-design/FODC/releases` | 12 | 1 |
 | `/tyronefernando00-design/FODC/discussions/3` | 5 | 3 |
 | `/tyronefernando00-design/FODC/blob/main/README.md` | 5 | 1 |
 | `/tyronefernando00-design/FODC/blob/main/USER_GUIDE.md` | 5 | 1 |
