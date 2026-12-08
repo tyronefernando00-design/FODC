@@ -1,0 +1,72 @@
+% How FODC certifies the minimum order q_min.
+% Standalone figure for the user guide (section 9).
+% Build:  pdflatex FODC_how_qmin.tex
+%         pdftoppm -png -r 220 -singlefile FODC_how_qmin.pdf FODC_how_qmin_v1   (bump the version in the name, and in USER_GUIDE.md, so browsers do not show a cached copy)
+\documentclass[border=8pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{sfmath}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{ink}{HTML}{1F2A44}
+\definecolor{hl}{HTML}{C0392B}
+\definecolor{hist}{HTML}{2F6DB5}
+\definecolor{result}{HTML}{2E7D4F}
+\definecolor{rfe}{HTML}{C8551B}
+\begin{document}
+\begin{tikzpicture}[x=1.15cm,y=1cm,font=\small]
+	\node[font=\Large\bfseries, text=ink] at (5.6,2.05) {How FODC certifies the minimum order $q_{\min}$};
+
+	% bands
+	\fill[hl!14]     (0.3,-0.2) rectangle (3.0,0.2);    % r .. q0 : (A) impossible
+	\fill[result!18] (3.0,-0.2) rectangle (8.2,0.2);    % q0 .. n0-p : each order decided exactly
+	\fill[hl!14]     (8.2,-0.2) rectangle (11.0,0.2);   % beyond n0-p : impossible
+
+	% axis
+	\draw[thick, ink] (0,0) -- (0.3,0);
+	\draw[thick, ink, dotted] (0.3,0) -- (3.0,0);
+	\draw[thick, ink] (3.0,0) -- (8.2,0);
+	\draw[thick, ink, dotted] (8.2,0) -- (10.0,0);
+	\draw[thick, ink, -latex] (10.0,0) -- (11.3,0) node[right] {order $q$};
+
+	\foreach \x/\lab in {0.3/$r$, 3.0/$q_0$, 4.3/$q_0{+}1$, 5.6/$q_0{+}2$, 6.9/$\cdots$, 8.2/$n_0{-}p$, 10.0/$n{-}p$} {
+		\draw[ink] (\x,0.13) -- (\x,-0.13);
+		\node[below=3pt, text=ink] at (\x,0) {\lab};
+	}
+
+	% band labels
+	\node[above=5pt, font=\footnotesize, text=hl!80!black, align=center] at (1.65,0) {(A) impossible};
+	\node[above=5pt, font=\footnotesize, text=result!85!black, align=center] at (5.6,0) {every order decided exactly:\\[-1pt](A) always possible, (S) decides};
+	\node[above=5pt, font=\footnotesize, text=hl!80!black] at (9.6,0) {impossible};
+
+	% q0 definition
+	\node[font=\footnotesize, text=ink] (q0def) at (3.0,1.35) {$q_0=\eta_1+\dots+\eta_r$};
+	\draw[-latex, thin, ink!60] (q0def.south) -- (3.0,0.22);
+
+	% classical endpoints
+	\node[font=\footnotesize\itshape, text=hist] at (0.3,-0.72) {Darouach};
+	\node[font=\footnotesize\itshape, text=hist] at (10.0,-0.72) {Luenberger};
+	\draw[-latex, thick, hist] (3.0,-1.0) to[bend left=25]
+		node[below, font=\scriptsize, align=center, text=ink] {$q_0\to r$ when\\ $\eta_1=\dots=\eta_r=1$} (0.45,-1.0);
+	\draw[-latex, thick, hist] (8.2,-1.0) to[bend right=25]
+		node[below, font=\scriptsize, align=center, text=ink] {$n_0{-}p\to n{-}p$ when\\ $(A,C)$ is observable} (9.85,-1.0);
+
+	% result
+	\node[draw=result, line width=1.1pt, fill=result!10, rounded corners=3pt, align=left, text width=12.2cm,
+	      font=\footnotesize, text=ink] at (5.6,-3.25) {%
+		\textbf{Output.} $q_{\min}$ is the first order $q\ge q_0$ at which some augmentation $\mathcal L=\left[\begin{smallmatrix}L\\ R\end{smallmatrix}\right]$
+		satisfies both (A) and (S). It is \textbf{certified} (PROVED\_MINIMUM) because every lower order is proved
+		infeasible, and an observer of order $q_{\min}$ is returned. A system that is not functionally observable has no
+		observer of any order and is reported as such.};
+
+	% caption
+	\node[align=left, text width=13.4cm, font=\scriptsize, text=ink!80] at (5.6,-4.65) {%
+		$\eta_1,\dots,\eta_r$: functional observability indices of the rows of $L$ (paper 1); $n_0=\operatorname{rank}\mathcal O_C$.
+		(A) and (S): the algebraic and spectral existence conditions for an observer estimating $\mathcal Lx$.
+		Feasible orders may have gaps, so each order in the green band is decided on its own. To save time FODC first
+		reports a proved lower bound $q_{\mathrm{LB}}\ge q_0$ (\texttt{R.lowerBound} in Python): the orders below it are
+		decided infeasible by a theorem rather than tested.};
+\end{tikzpicture}
+\end{document}
