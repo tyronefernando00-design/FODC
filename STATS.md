@@ -9,6 +9,7 @@ Updated daily from GitHub. Last update: **2026-12-08**. Data since 2026-12-02.
 | Repository clones (includes Colab sessions and automatic builds) | 380 |
 | Release downloads (GitHub, packages) | 36 |
 | Google Colab sessions (all versions) | 15 |
+| MATLAB File Exchange downloads (to 2026-12-08) | 5 |
 | Zenodo downloads (to 2026-12-08) | 4 |
 | Zenodo views (to 2026-12-08) | 23 |
 
@@ -74,6 +75,7 @@ Current version, **v1.0.5**: **3** sessions.
 
 | Site | Views | Downloads | As of |
 |---|---|---|---|
+| MATLAB File Exchange | – | 5 | 2026-12-08 |
 | Zenodo | 23 | 4 | 2026-12-08 |
 
 ## Links from other sites (last 14 days)
