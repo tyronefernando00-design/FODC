@@ -430,4 +430,4 @@ Background (the earlier results shown in the figure in §1):
 
 FODC is distributed under the BSD 3-Clause licence (`LICENSE.txt`). You may use, modify and redistribute it, including commercially, provided the copyright notice and licence are kept. FODC Solver contains open-source components under their own licences; see `THIRD_PARTY_NOTICES.txt`.
 
-FODC is not affiliated with or endorsed by The MathWorks, Inc.
+MATLAB is a registered trademark of The MathWorks, Inc. FODC is an independent project and is not affiliated with or endorsed by MathWorks.

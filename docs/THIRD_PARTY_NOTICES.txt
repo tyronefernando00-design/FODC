@@ -47,6 +47,6 @@ themselves is available from the project pages above.
 MATLAB
 ------
 FODC.m uses only built-in MATLAB functions; the Symbolic Math Toolbox is needed
-only if sym inputs are used. MATLAB is a product of The MathWorks, Inc. and is
-not distributed with FODC. FODC is not affiliated with or endorsed by The
-MathWorks, Inc.
+only if sym inputs are used. MATLAB is not distributed with FODC.
+MATLAB is a registered trademark of The MathWorks, Inc. FODC is an independent
+project and is not affiliated with or endorsed by MathWorks.

@@ -154,4 +154,4 @@ results it implements are those of the papers listed above.
 
 BSD 3-Clause; see [`LICENSE.txt`](LICENSE.txt). FODC Solver bundles open-source components under their own licences; see [`THIRD_PARTY_NOTICES.txt`](docs/THIRD_PARTY_NOTICES.txt).
 
-FODC is not affiliated with or endorsed by The MathWorks, Inc.
+MATLAB is a registered trademark of The MathWorks, Inc. FODC is an independent project and is not affiliated with or endorsed by MathWorks.
