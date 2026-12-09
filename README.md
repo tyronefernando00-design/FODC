@@ -103,7 +103,7 @@ FO: functionally observable. Invalid input: rank [C; L] < p + r. Systems that ar
 
 ![How FODC certifies the minimum order q_min](docs/FODC_how_qmin_axis_v2.png)
 
-Every order from q₀ to n₀ − p is decided exactly, so the q_min that FODC reports is certified. Condition (A) is the algebraic observer condition and condition (S) the spectral condition of the FODC papers. The full figure and details are in [§9 of the user guide](USER_GUIDE.md#9-how-q_min-is-certified).
+Every order from q₀ to n₀ − p is decided exactly, so the q_min that FODC reports is certified. When every ηⱼ = 1 and (A, C) is observable, the green band runs from r to n − p, with Darouach's and Luenberger's observers at its two ends. Condition (A) is the algebraic observer condition and condition (S) the spectral condition of the FODC papers. The full figure and details are in [§9 of the user guide](USER_GUIDE.md#9-how-q_min-is-certified).
 
 ## Contents
 

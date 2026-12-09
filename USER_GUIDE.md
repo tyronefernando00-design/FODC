@@ -245,7 +245,7 @@ FODC computes in **exact rational arithmetic**.
 
 ![How FODC certifies the minimum order q_min](docs/FODC_how_qmin_v2.png)
 
-Every order from q₀ to n₀ − p is decided exactly: condition (A) always has solutions there, and condition (S) decides whether an observer of that order exists. Below q₀, condition (A) is impossible; beyond n₀ − p, no observer is possible. q_min is the first order that passes, and it is certified because every lower order is proved infeasible.
+Every order from q₀ to n₀ − p is decided exactly: condition (A) always has solutions there, and condition (S) decides whether an observer of that order exists. Below q₀, condition (A) is impossible; beyond n₀ − p, no observer is possible. q_min is the first order that passes, and it is certified because every lower order is proved infeasible. When every ηⱼ = 1 and (A, C) is observable, the green band runs from r to n − p, with Darouach's and Luenberger's observers at its two ends.
 
 FODC looks for the smallest order q at which a *witness subspace* exists: a subspace of ker C ∩ ker L that satisfies the algebraic observer condition (A) and the spectral condition (S) of the papers in §14.
 
