@@ -21,50 +21,15 @@ Given a linear system ẋ = Ax + Bu, y = Cx, and a functional z = Lx to estimate
 - designs an observer of order q_min in standard form, ẇ = Nw + Jy + Hu, ẑ = [I 0](w + Ey), and verifies it exactly;
 - chooses default poles automatically, or designs exactly at poles you choose.
 
-## Where FODC fits
+New to functional observers? See [Where FODC fits](#where-fodc-fits).
 
-![Functional observers: from Luenberger (1966) to Darouach (2000) to Fernando (2026)](docs/FODC_where_it_fits_v5.png)
-
-**Luenberger (1966)** estimates the unmeasured part of the state with an observer of order n − p. **Darouach (2000)** gave the conditions for an observer of the same order r as the functional z = Lx. **Functional observability** decides whether z can be estimated by an observer of some order: it was defined by Fernando, Trinh and Jennings (IEEE TAC, 2010), and its rank condition is given in Fernando, Jennings and Trinh (ICIAfS, 2010). **FODC (Fernando, 2026)** finds that order: it certifies the minimum order q_min, between r and n₀ − p (n₀ = rank 𝒪_C, the dimension of the observable subsystem), and returns the augmented functional 𝓛 = [L; R] to which Darouach's design is then applied. Luenberger's and Darouach's observers are the two ends of this range.
-
-Luenberger's and Darouach's routes can each stop in two ways before reaching a minimal observer; FODC stops only when z is not functionally observable, that is, when no functional observer exists.
-
-- D. G. Luenberger, "Observers for multivariable systems," *IEEE Trans. Automatic Control*, 11(2):190–197, 1966. [doi:10.1109/TAC.1966.1098323](https://doi.org/10.1109/TAC.1966.1098323)
-- M. Darouach, "Existence and design of functional observers for linear systems," *IEEE Trans. Automatic Control*, 45(5):940–943, 2000. [doi:10.1109/9.855556](https://doi.org/10.1109/9.855556)
-- T. Fernando, H. Trinh and L. Jennings, "Functional observability and the design of minimum order linear functional observers," *IEEE Trans. Automatic Control*, 55(5):1268–1273, 2010; T. Fernando, L. Jennings and H. Trinh, "Functional observability," *Proc. 5th IEEE ICIAfS*, Colombo, Sri Lanka, pp. 421–423, 2010.
-- T. Fernando, "A Minimum-Order Functional Observer Beyond the Darouach and Luenberger Constructions," [arXiv:2609.33615](https://arxiv.org/abs/2609.33615), 2026; "Complete Characterization of Minimum-Order Functional Observers from Darouach to Luenberger," [arXiv:2609.37992](https://arxiv.org/abs/2609.37992), 2026.
-
-### Benchmark results: where each route stops
-
-FODC was run on 2,000 test systems in four categories. The table counts the systems for which each route reaches a **minimal** observer.
-
-| Benchmark | Systems | Invalid input | Not FO | FO | Luenberger (1966) | Darouach (2000) | Fernando (2026), FODC |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Random dense | 1,000 | 1 | 0 | 999 | 255/999 | 152/999 | **999/999** |
-| Large random | 100 | 0 | 0 | 100 | 20/100 | 0/100 | **100/100** |
-| Sensor selection | 300 | 0 | 79 | 221 | 48/221 | 32/221 | **221/221** |
-| Structured | 600 | 0 | 43 | 557 | 99/557 | 97/557 | **557/557** |
-| **Total** | **2,000** | **1** | **122** | **1,877** | **422/1,877** | **281/1,877** | **1,877/1,877** |
-| **%** | 100% | 0.05% | 6.1% | 93.9% | 22.5% | 15.0% | **100%** |
-
-- **Random dense:** dense random integer systems, n = 5–30; generic, all observable.
-- **Large random:** dense random integers, n = 20–30; tests scaling.
-- **Sensor selection:** each sensor measures one state (rows of C are unit vectors); dense, sparse and network-like A.
-- **Structured:** decimal and sparse data, mass-spring chains, block-diagonal subsystems, repeated eigenvalues, unobservable systems, functionals built from C, CA, CA² (low orders expected).
-
-FO: functionally observable. Invalid input: rank [C; L] < p + r. Systems that are not FO have no observer of any order, so no route can succeed. Route percentages are of the FO systems; the other percentages are of all systems. Every certificate is exact and passed FODC's independent audit. The generators of the large, sensor and structured sets, with their seeds, are in [`benchmarks/`](benchmarks/).
-
-![How FODC certifies the minimum order q_min](docs/FODC_how_qmin_axis_v2.png)
-
-Every order from q₀ to n₀ − p is decided exactly, so the q_min that FODC reports is certified. Condition (A) is the algebraic observer condition and condition (S) the spectral condition of the FODC papers. The full figure and details are in [§9 of the user guide](USER_GUIDE.md#9-how-q_min-is-certified).
+## Quick start
 
 FODC can be used in three ways:
 
 - **In your browser**, with nothing to install: the Colab notebook (button above).
 - **In MATLAB on your computer**: **`FODC.m`**, the MATLAB calculator you call, with **FODC Solver**, a standalone exact solver included in the download. Python is not needed. You can also install FODC from MATLAB Add-Ons (search "FODC") or [File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185350-fodc); the first run then offers to download FODC Solver.
 - **In Python on your computer**: the `fodc` package, which uses the same solver and gives the same certified results (see below).
-
-## Quick start
 
 1. **Download** FODC for your computer (MATLAB and Python, with FODC Solver included):
 
@@ -102,6 +67,43 @@ res2 = res.redesign([-1+1j, -1-1j, -2, -3])
 ```
 
 **Questions, examples and research discussion:** [FODC Discussions](https://github.com/tyronefernando00-design/FODC/discussions)
+
+## Where FODC fits
+
+![Functional observers: from Luenberger (1966) to Darouach (2000) to Fernando (2026)](docs/FODC_where_it_fits_v5.png)
+
+**Luenberger (1966)** estimates the unmeasured part of the state with an observer of order n − p. **Darouach (2000)** gave the conditions for an observer of the same order r as the functional z = Lx. **Functional observability** decides whether z can be estimated by an observer of some order: it was defined by Fernando, Trinh and Jennings (IEEE TAC, 2010), and its rank condition is given in Fernando, Jennings and Trinh (ICIAfS, 2010). **FODC (Fernando, 2026)** finds that order: it certifies the minimum order q_min, between r and n₀ − p (n₀ = rank 𝒪_C, the dimension of the observable subsystem), and returns the augmented functional 𝓛 = [L; R] to which Darouach's design is then applied. Luenberger's and Darouach's observers are the two ends of this range.
+
+Luenberger's and Darouach's routes can each stop in two ways before reaching a minimal observer; FODC stops only when z is not functionally observable, that is, when no functional observer exists.
+
+- D. G. Luenberger, "Observers for multivariable systems," *IEEE Trans. Automatic Control*, 11(2):190–197, 1966. [doi:10.1109/TAC.1966.1098323](https://doi.org/10.1109/TAC.1966.1098323)
+- M. Darouach, "Existence and design of functional observers for linear systems," *IEEE Trans. Automatic Control*, 45(5):940–943, 2000. [doi:10.1109/9.855556](https://doi.org/10.1109/9.855556)
+- T. Fernando, H. Trinh and L. Jennings, "Functional observability and the design of minimum order linear functional observers," *IEEE Trans. Automatic Control*, 55(5):1268–1273, 2010; T. Fernando, L. Jennings and H. Trinh, "Functional observability," *Proc. 5th IEEE ICIAfS*, Colombo, Sri Lanka, pp. 421–423, 2010.
+- T. Fernando, "A Minimum-Order Functional Observer Beyond the Darouach and Luenberger Constructions," [arXiv:2609.33615](https://arxiv.org/abs/2609.33615), 2026; "Complete Characterization of Minimum-Order Functional Observers from Darouach to Luenberger," [arXiv:2609.37992](https://arxiv.org/abs/2609.37992), 2026.
+
+### Benchmark results: where each route stops
+
+FODC was run on 2,000 test systems in four categories. The table counts the systems for which each route reaches a **minimal** observer.
+
+| Benchmark | Systems | Invalid input | Not FO | FO | Luenberger (1966) | Darouach (2000) | Fernando (2026), FODC |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Random dense | 1,000 | 1 | 0 | 999 | 255/999 | 152/999 | **999/999** |
+| Large random | 100 | 0 | 0 | 100 | 20/100 | 0/100 | **100/100** |
+| Sensor selection | 300 | 0 | 79 | 221 | 48/221 | 32/221 | **221/221** |
+| Structured | 600 | 0 | 43 | 557 | 99/557 | 97/557 | **557/557** |
+| **Total** | **2,000** | **1** | **122** | **1,877** | **422/1,877** | **281/1,877** | **1,877/1,877** |
+| **%** | 100% | 0.05% | 6.1% | 93.9% | 22.5% | 15.0% | **100%** |
+
+- **Random dense:** dense random integer systems, n = 5–30; generic, all observable.
+- **Large random:** dense random integers, n = 20–30; tests scaling.
+- **Sensor selection:** each sensor measures one state (rows of C are unit vectors); dense, sparse and network-like A.
+- **Structured:** decimal and sparse data, mass-spring chains, block-diagonal subsystems, repeated eigenvalues, unobservable systems, functionals built from C, CA, CA² (low orders expected).
+
+FO: functionally observable. Invalid input: rank [C; L] < p + r. Systems that are not FO have no observer of any order, so no route can succeed. Route percentages are of the FO systems; the other percentages are of all systems. Every certificate is exact and passed FODC's independent audit. The generators of the large, sensor and structured sets, with their seeds, are in [`benchmarks/`](benchmarks/).
+
+![How FODC certifies the minimum order q_min](docs/FODC_how_qmin_axis_v2.png)
+
+Every order from q₀ to n₀ − p is decided exactly, so the q_min that FODC reports is certified. Condition (A) is the algebraic observer condition and condition (S) the spectral condition of the FODC papers. The full figure and details are in [§9 of the user guide](USER_GUIDE.md#9-how-q_min-is-certified).
 
 ## Contents
 
