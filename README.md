@@ -68,6 +68,40 @@ res2 = res.redesign([-1+1j, -1-1j, -2, -3])
 
 **Questions, examples and research discussion:** [FODC Discussions](https://github.com/tyronefernando00-design/FODC/discussions)
 
+## Inputs and outputs
+
+**Inputs:** the system matrices `A` (n × n), `B` (n × m), `C` (p × n) and the functional `L` (r × n). No poles are needed at the start: their number is q_min, which FODC determines.
+
+**What FODC returns.** The first run certifies q_min and returns the augmented functional 𝓛 (q_min × n), together with an observer designed with default poles. FODC then asks whether you want different poles:
+
+- **Yes:** enter q_min poles, and FODC redesigns the observer exactly at them.
+- **No:** keep the observer with the default poles.
+
+Either way you can also design the observer yourself: 𝓛 satisfies Darouach's existence conditions, so replacing L by 𝓛 in the design method of Darouach (2000) gives an observer of order q_min with freely chosen poles.
+
+**Outputs** (in the structure `R`; full list in the [user guide, §10](USER_GUIDE.md#10-results)):
+
+| Field | Content |
+|---|---|
+| `R.minimumOrder` | The certified minimum order q_min |
+| `R.Lcal` | The augmented functional 𝓛 (q_min × n); its first r rows are L |
+| `R.N`, `R.J`, `R.H`, `R.E` | The observer ẇ = Nw + Jy + Hu, ẑ = [I 0](w + Ey) |
+| `R.poles` | Its poles |
+
+```matlab
+% First run: finds q_min, returns 𝓛 and an observer with default poles,
+% then asks whether you want to choose the poles yourself.
+R = FODC(A,B,C,L);
+
+% Redesign the observer at poles you choose (one pole per row of 𝓛, here q_min = 4).
+R2 = FODC(R,'Poles',[-1+1i -1-1i -2 -3]);
+
+% Take 𝓛 to design the observer yourself, e.g. with the method of Darouach (2000).
+Lcal = R.Lcal;
+```
+
+In Python: `res.Lcal` and `res.redesign(poles)`.
+
 ## Where FODC fits
 
 ![Functional observers: from Luenberger (1966) to Darouach (2000) to Fernando (2026)](docs/FODC_where_it_fits_v5.png)
