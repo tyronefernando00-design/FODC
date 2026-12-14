@@ -4,9 +4,9 @@ Updated daily from GitHub. Last update: **2026-12-14**. Data since 2026-12-02.
 
 | Since 2026-12-02 | |
 |---|---|
-| Page views | 468 |
-| Distinct visitors in the last 14 days (each counted once) | 38 |
-| Repository clones (includes Colab sessions and automatic builds) | 768 |
+| Page views | 482 |
+| Distinct visitors in the last 14 days (each counted once) | 39 |
+| Repository clones (includes Colab sessions and automatic builds) | 800 |
 | Release downloads (GitHub, packages) | 39 |
 | Google Colab sessions (all versions) | 15 |
 | MATLAB File Exchange downloads (to 2026-12-08) | 5 |
@@ -20,12 +20,12 @@ xychart-beta
     title "Page views per week"
     x-axis ["W49", "W50"]
     y-axis "views"
-    bar [293, 175]
+    bar [293, 189]
 ```
 
 | Week | Views | Unique visitors (sum of daily) | Clones | Unique cloners (sum of daily) |
 |---|---|---|---|---|
-| 2026-W50 | 175 | 25 | 388 | 173 |
+| 2026-W50 | 189 | 28 | 420 | 189 |
 | 2026-W49 | 293 | 27 | 380 | 157 |
 
 ## Day by day (last 14 days)
@@ -34,6 +34,8 @@ xychart-beta
 
 | Date | Views | Visitors | New | Returning |
 |---|---|---|---|---|
+| 2026-12-13 | 11 | 1 | – | – |
+| 2026-12-12 | 3 | 2 | – | – |
 | 2026-12-11 | 19 | 1 | – | – |
 | 2026-12-10 | 8 | 1 | – | – |
 | 2026-12-09 | 30 | 6 | 2 | 4 |
@@ -98,14 +100,14 @@ Visitors who arrived by clicking a link on another website. Visitors who type th
 
 | Page | Views | Unique visitors |
 |---|---|---|
-| `/tyronefernando00-design/FODC` | 205 | 34 |
-| `/tyronefernando00-design/FODC/blob/stats/STATS.md` | 79 | 3 |
-| `/tyronefernando00-design/FODC/tree/stats` | 43 | 2 |
-| `/tyronefernando00-design/FODC/tree/main` | 36 | 3 |
+| `/tyronefernando00-design/FODC` | 210 | 35 |
+| `/tyronefernando00-design/FODC/blob/stats/STATS.md` | 83 | 3 |
+| `/tyronefernando00-design/FODC/tree/stats` | 46 | 2 |
+| `/tyronefernando00-design/FODC/tree/main` | 37 | 3 |
 | `/tyronefernando00-design/FODC/discussions` | 18 | 5 |
 | `/tyronefernando00-design/FODC/blob/main/ROADMAP.md` | 12 | 1 |
 | `/tyronefernando00-design/FODC/releases` | 12 | 1 |
-| `/tyronefernando00-design/FODC/blob/main/USER_GUIDE.md` | 7 | 1 |
+| `/tyronefernando00-design/FODC/blob/main/USER_GUIDE.md` | 8 | 1 |
 | `/tyronefernando00-design/FODC/discussions/3` | 6 | 3 |
 | `/tyronefernando00-design/FODC/blob/main/README.md` | 5 | 1 |
 
