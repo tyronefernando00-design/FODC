@@ -180,8 +180,8 @@ Email: [tyrone.fernando@uwa.edu.au](mailto:tyrone.fernando@uwa.edu.au) ·
 
 ## Acknowledgement
 
-FODC was designed and written by Tyrone Fernando, with the assistance of Claude, an AI
-assistant made by Anthropic, for programming and testing the software. The theory and the
+FODC was designed and written by Tyrone Fernando, with the assistance of two AI
+systems, Claude (Anthropic) and ChatGPT (OpenAI), for programming and testing the software. The theory and the
 results it implements are those of the papers listed above.
 
 ## Licence

@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## V1.0.6 (15 Dec 2026)
 
+- **Fix (exact certificates):** in the exact generic test (rule E5), the invariant-subspace recursion kept its previous space when the next space was zero, so it could over-report the number of unassignable eigenvalues for chain partitions whose parts are all 1. Such a partition could then be wrongly reported as excluded by E5, or by E6 through such a sub-partition. FODC uses these rules only after its witness search has failed, so the minimum orders FODC reports were not affected in the cases checked, including the 2,000-system benchmark, which never used E5 or E6. A regression test is added to the solver self-test. `FODC_install` now downloads the V1.0.6 packages.
+- Acknowledgement: README and CONTRIBUTORS now acknowledge ChatGPT (OpenAI) alongside Claude (Anthropic) for assistance with programming and testing.
 - Documentation: a figure showing where FODC fits, from Luenberger (1966) to Darouach (2000) to Fernando (2026), with references, in the README (§ Where FODC fits) and the user guide (§1). Source: `docs/FODC_overview_theory.tex`.
 - README: the observer output is written ẑ = [I 0](w + Ey), as everywhere else.
 - Documentation: a figure showing how FODC certifies the minimum order q_min (orders q₀ to n₀ − p, each decided exactly), in the user guide (§9). The README shows the axis part of the figure and links to §9. Sources: `docs/FODC_how_qmin.tex`, `docs/FODC_how_qmin_axis.tex`.

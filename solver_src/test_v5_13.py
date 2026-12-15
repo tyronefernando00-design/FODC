@@ -117,7 +117,24 @@ def run():
         _,r4=execute('three_state_demo.py',['--quick','--no-design','--run-timeout','10','--chart-timeout','2'],root/'quick')
         assert r4['minimum']['status'] in ('FEASIBLE_UPPER_BOUND','PROVED_MINIMUM')
         print('PASS: quick-search mode unchanged')
+    test_generic_nu_reaches_zero()
     print('ALL FODC SOLVER TESTS PASSED')
+
+
+def test_generic_nu_reaches_zero():
+    """Regression (V1.0.6): when the invariant-subspace recursion in generic_nu reaches the zero
+    space, nu must be 0. Previously the last nonzero space was kept, over-reporting nu for
+    partitions whose parts are all 1. Here the single chain (1,) is feasible, so nu = 0."""
+    from sympy import Matrix
+    from chain_exact_rules_v5_26 import generic_nu
+    from chain_witness_search_v5_24 import ChainSpaces
+    A=Matrix([[2,0,0,-1,0,0],[-1,0,-1,0,0,0],[1,1,0,0,0,-1],[1,0,-1,0,0,2],[2,-1,0,-1,-1,1],[0,0,0,-1,0,0]])
+    C=Matrix([[1,0,-1,0,-1,0],[-1,2,0,0,-1,-1]])
+    L=Matrix([[2,0,0,0,-1,2],[0,-1,0,-1,0,1]])
+    nu=generic_nu(A,C,L,3,[1],ChainSpaces(A,C,L))
+    nu=nu[0] if isinstance(nu,tuple) else nu
+    assert nu==0, f'generic_nu returned {nu}, expected 0'
+    print('PASS: generic nu is 0 when the recursion reaches the zero space')
 
 
 if __name__=='__main__':run()

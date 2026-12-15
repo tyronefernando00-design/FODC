@@ -86,7 +86,8 @@ def generic_nu(Ab,Cb,Lb,q,lengths,spc,seed=1):
         # x = V a with A V a ∈ span(Rb, Z):  solve [A V, -Rb, -Z][a;b;c]=0
         Mx=DomainMatrix.hstack(Ad*V, -Rb, -Z)
         N=Mx.nullspace()                       # rows
-        if N.shape[0]==0: newR=None; break
+        if N.shape[0]==0:                      # R_{i+1} = {0}: the recursion has reached the zero space
+            Rb=DomainMatrix.zeros((V.shape[0],0),K); break
         a=N[:, :V.shape[1]].transpose()
         newR=V*a
         r_new=newR.rank()
