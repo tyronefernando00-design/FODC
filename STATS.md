@@ -1,17 +1,17 @@
 # FODC usage statistics
 
-Updated daily from GitHub. Last update: **2026-12-15**. Data since 2026-12-02.
+Updated daily from GitHub. Last update: **2026-12-16**. Data since 2026-12-02.
 
 | Since 2026-12-02 | |
 |---|---|
 | Page views | 482 |
 | Distinct visitors in the last 14 days (each counted once) | 39 |
 | Repository clones (includes Colab sessions and automatic builds) | 800 |
-| Release downloads (GitHub, packages) | 39 |
-| Google Colab sessions (all versions) | 15 |
+| Release downloads (GitHub, packages) | 42 |
+| Google Colab sessions (all versions) | 16 |
 | MATLAB File Exchange downloads (to 2026-12-08) | 5 |
-| Zenodo downloads (to 2026-12-13) | 11 |
-| Zenodo views (to 2026-12-13) | 41 |
+| Zenodo downloads (to 2026-12-16) | 13 |
+| Zenodo views (to 2026-12-16) | 48 |
 
 ## Weekly views and clones
 
@@ -67,24 +67,21 @@ xychart-beta
 | v1.0.5 | FODC_V1.0_Linux_x64.zip | 2 |
 | v1.0.5 | FODC_V1.0_Windows_x64.zip | 5 |
 | v1.0.5 | FODC_V1.0_macOS_arm64.zip | 4 |
+| v1.0.6 | FODC_V1.0.6.mltbx (MATLAB toolbox; not in the total) | 2 |
+| v1.0.6 | FODC_V1.0_Linux_x64.zip | 1 |
+| v1.0.6 | FODC_V1.0_Windows_x64.zip | 1 |
+| v1.0.6 | FODC_V1.0_macOS_arm64.zip | 1 |
 
 ## Google Colab sessions by version
 
-Current version, **v1.0.5**: **3** sessions.
-
-| Earlier version | Sessions |
-|---|---|
-| v1.0.0 | 3 |
-| v1.0.1 | 2 |
-| v1.0.3 | 7 |
-| **All versions** | **15** |
+The current version, v1.0.6, has no `colab_session.txt` attached, so its Colab sessions are not being counted. Attach the file to the release to resume counting.
 
 ## Zenodo and MATLAB File Exchange (totals to date)
 
 | Site | Views | Downloads | As of |
 |---|---|---|---|
 | MATLAB File Exchange | – | 5 | 2026-12-08 |
-| Zenodo | 41 | 11 | 2026-12-13 |
+| Zenodo | 48 | 13 | 2026-12-16 |
 
 ## Links from other sites (last 14 days)
 
