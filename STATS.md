@@ -9,7 +9,7 @@ Updated daily from GitHub. Last update: **2026-12-17**. Data since 2026-12-02.
 | Repository clones (includes Colab sessions and automatic builds) | 821 |
 | Release downloads (GitHub, packages) | 42 |
 | Google Colab sessions (all versions) | 16 |
-| MATLAB File Exchange downloads (to 2026-12-08) | 5 |
+| MATLAB File Exchange downloads (to 2026-12-17) | 7 |
 | Zenodo downloads (to 2026-12-16) | 13 |
 | Zenodo views (to 2026-12-16) | 48 |
 
@@ -83,7 +83,7 @@ The current version, v1.0.6, has no `colab_session.txt` attached, so its Colab s
 
 | Site | Views | Downloads | As of |
 |---|---|---|---|
-| MATLAB File Exchange | – | 5 | 2026-12-08 |
+| MATLAB File Exchange | – | 7 | 2026-12-17 |
 | Zenodo | 48 | 13 | 2026-12-16 |
 
 ## Links from other sites (last 14 days)
