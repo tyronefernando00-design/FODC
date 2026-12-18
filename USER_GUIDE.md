@@ -59,6 +59,8 @@ FODC was run on 2,000 test systems in four categories. The table counts the syst
 
 FO: functionally observable. Invalid input: rank [C; L] < p + r. Systems that are not FO have no observer of any order, so no route can succeed. Route percentages are of the FO systems; the other percentages are of all systems. Every certificate is exact and passed FODC's independent audit. The generators of the large, sensor and structured sets, with their seeds, are in [`benchmarks/`](benchmarks/).
 
+**Observer coefficients.** The table is about the order of the observer. For the large majority of the functionally observable systems, every coefficient of the observer that FODC returns (N, J, H, E) is within the target of 2,000 in magnitude (option `CoefficientLimit`). For some systems, mostly structured ones, an observer of the minimum order needs larger coefficients at every pole set that FODC tries. Their largest coefficients are then usually fixed once the poles and the augmentation 𝓛 are chosen, so no change of coordinates can reduce them. Every result reports its largest coefficient (`maxAbsNJHE`) and whether the target is met, and FODC also checks the observer in double precision.
+
 ## 2. Requirements
 
 - **MATLAB** R2019b or later. FODC uses `jsonencode`, `jsondecode` and `string` functions.
