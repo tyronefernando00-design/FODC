@@ -69,7 +69,7 @@ folder. Either run Python from the package's `python` folder, or install the int
 place, so that it keeps finding the solver:
 
 ```
-cd FODC_V1.x_<platform>/python
+cd FODC_V2.0_<platform>/python
 pip install -e .
 ```
 

@@ -260,7 +260,12 @@ def analyse_orders(A,C,L, *,quick=False, known_witnesses=None, full_spectrum=Fal
                         'dimZ':d,'dimUnobservable':data['n']-n0}}
                 order['charts'].append({'I':(), 'status':'PROVED_INFEASIBLE',
                                        'source':'STRUCTURAL_CERTIFICATE', 'reason':reason})
-            elif known is None and q != end and (structural_result := structural_investigate(data, q)) is not None:
+            elif (known is None and q != end
+                  # V2.0: an order already excluded by an exact certificate (formula or exact chain
+                  # rules) needs no structural search
+                  and not (chain_infeasible and q in chain_infeasible and (chain_infeasible[q] or {}).get('type')
+                           in ('MINIMUM_ORDER_FORMULA_EXACT', 'CHAIN_DECISION_EXACT'))
+                  and (structural_result := structural_investigate(data, q)) is not None):
                 st=structural_result['status']
                 cert=structural_result['certificate']
                 order['feasibility']=st
@@ -294,8 +299,12 @@ def analyse_orders(A,C,L, *,quick=False, known_witnesses=None, full_spectrum=Fal
                 order['feasibility']='PROVED_INFEASIBLE'
                 order['certificate']=chain_infeasible[q]
                 order['charts'].append({'status':'PROVED_INFEASIBLE','I':(),'source':chain_infeasible[q].get('type')})
-                log(f'  [CHAIN DECISION] no chain witness exists: all '
-                    f'{len(chain_infeasible[q].get("partitions",[]))} chain-length partitions fail')
+                if chain_infeasible[q].get('type')=='MINIMUM_ORDER_FORMULA_EXACT':
+                    log(f'  [MINIMUM-ORDER FORMULA] q < q_min = {chain_infeasible[q]["q_min"]} '
+                        f'(greatest feasible profile b = {chain_infeasible[q]["profile"]})')
+                else:
+                    log(f'  [CHAIN DECISION] no chain witness exists: all '
+                        f'{len(chain_infeasible[q].get("partitions",[]))} chain-length partitions fail')
             elif known is not None:
                 z=matrix(known)
                 if z.shape!=(data['n'],d):

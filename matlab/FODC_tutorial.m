@@ -1,4 +1,4 @@
-%FODC_TUTORIAL  A guided tour of FODC (Functional Observer Design Calculator) V1.0
+%FODC_TUTORIAL  A guided tour of FODC (Functional Observer Design Calculator) V2.0
 %
 % Run section by section (Ctrl+Enter / Cmd+Enter), or open it as a Live Script:
 % right-click FODC_tutorial.m in the Current Folder browser > Open as Live Script.

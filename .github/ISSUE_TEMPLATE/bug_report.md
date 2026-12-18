@@ -27,6 +27,6 @@ R = FODC(A,B,C,L, ...)
 ```
 
 **Environment**
-- FODC version (the first line FODC prints, for example "FODC V1.0"):
+- FODC version (the first line FODC prints, for example "FODC V2.0"):
 - Operating system and processor (for example macOS 15, Apple M2; Windows 11, x64):
 - MATLAB version:

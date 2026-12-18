@@ -1,5 +1,5 @@
 function results = FODC(varargin)
-%FODC  Functional Observer Design Calculator (FODC) V1.0
+%FODC  Functional Observer Design Calculator (FODC) V2.0
 %   Certified minimum-order functional observers, computed exactly.
 %
 %   RESULTS = FODC(A,B,C,L)
@@ -73,7 +73,7 @@ function results = FODC(varargin)
 %
 % FODC('version') prints the version, licence and how to cite FODC.
 %
-% FODC V1.0.  Copyright (c) 2026 Tyrone Fernando.  BSD 3-Clause licence:
+% FODC V2.0.  Copyright (c) 2026 Tyrone Fernando.  BSD 3-Clause licence:
 % see LICENSE.txt.  If you use FODC in published work, please cite
 %   T. Fernando, "A Minimum-Order Functional Observer Beyond the Darouach and
 %   Luenberger Constructions", arXiv:2609.33615, 2026, and
@@ -89,7 +89,7 @@ function results = FODC(varargin)
 % FODC reports this as its result (no error): functionallyObservable = false,
 % status = 'NOT_FUNCTIONALLY_OBSERVABLE', minimumOrder = [], no observer.
 
-    fodcVersion = 'V1.0';
+    fodcVersion = 'V2.0';
     if nargin == 1 && (ischar(varargin{1}) || isstring(varargin{1})) && ...
             any(strcmpi(char(varargin{1}),{'version','-version','--version'}))
         results = fodcVersion;
@@ -257,6 +257,7 @@ function results = FODC(varargin)
         proofText = 'exact certificates';
         if isfield(reply.minimum,'proof')
             switch char(reply.minimum.proof)
+                case 'MINIMUM_ORDER_FORMULA_EXACT'; proofText = 'the exact minimum-order formula';
                 case 'CHAIN_DECISION_EXACT';      proofText = 'exact certificates (incl. chain decision)';
                 case 'CHAIN_DECISION_RANDOMIZED'; proofText = 'chain decision (partly randomized certificate)';
             end
@@ -269,7 +270,7 @@ function results = FODC(varargin)
     end
     if isfield(reply,'lower_bound') && isstruct(reply.lower_bound) && isfield(reply.lower_bound,'q_LB')
         lb = reply.lower_bound;
-        fprintf('Proved lower bound: q_LB = max(q0, n0 - p - sum_j min(t-1, e_j)) = %d', lb.q_LB);
+        fprintf('Proved lower bound: q_LB = n0 - p - sum_k min(rho0-1, rho_k) = %d', lb.q_LB);
         if strcmp(minStatus,'PROVED_MINIMUM') && results.minimumOrder == lb.q_LB
             fprintf('   (attained)\n');
         else

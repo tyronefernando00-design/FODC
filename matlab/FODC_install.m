@@ -1,5 +1,5 @@
 function exe = FODC_install(varargin)
-%FODC_INSTALL  Download FODC Solver for this computer (FODC V1.0).
+%FODC_INSTALL  Download FODC Solver for this computer (FODC V2.0).
 %
 % FODC needs FODC Solver, a standalone program. The full downloads from
 % GitHub already contain it. If you installed FODC from MATLAB Add-Ons or
@@ -9,10 +9,10 @@ function exe = FODC_install(varargin)
 %   FODC_install            % download and install FODC Solver
 %   FODC_install('Force')   % download again, replacing the installed copy
 %   FODC_install('File', zipPath)  % install from a package you have already
-%                                  % downloaded (FODC_V1.0_<platform>.zip)
+%                                  % downloaded (FODC_V2.0_<platform>.zip)
 %
-% FODC_install downloads the FODC V1.0 package for this computer from
-% https://github.com/tyronefernando00-design/FODC/releases/tag/v1.0.6
+% FODC_install downloads the FODC V2.0 package for this computer from
+% https://github.com/tyronefernando00-design/FODC/releases/tag/v2.0.0
 % (about 70 MB for macOS and Windows, 110 MB for Linux), checks its SHA-256
 % checksum, puts FODC Solver in the folder 'bin' next to this file, and runs
 % the solver's self-test. Supported: macOS on Apple silicon, Windows x64,
@@ -21,7 +21,7 @@ function exe = FODC_install(varargin)
 %
 % Returns the full path of the installed FODC_Solver.
 
-% FODC V1.0.  Copyright (c) 2026 Tyrone Fernando.  BSD 3-Clause licence.
+% FODC V2.0.  Copyright (c) 2026 Tyrone Fernando.  BSD 3-Clause licence.
 
 args  = cellfun(@char,varargin,'UniformOutput',false);
 force = any(strcmpi(args,'Force'));
@@ -32,13 +32,13 @@ if ~isempty(iFile)
     localZip = args{iFile+1}; force = true;
     if ~exist(localZip,'file'); error('FODC:Usage','File not found: %s',localZip); end
 end
-tag   = 'v1.0.6';
+tag   = 'v2.0.0';
 repo  = 'https://github.com/tyronefernando00-design/FODC';
-% SHA-256 checksums of the V1.0.6 release packages.
+% SHA-256 checksums of the V2.0.0 release packages (set after the packages are built).
 sums  = struct( ...
-    'macOS_arm64','385c45eb8d0314d646c358cd5526c5064b37e3dfb78dba17d4b7ebb97bb4e713', ...
-    'Windows_x64','a9de4e8d5ecba2f325fa306459fd88661757f6a03e9ee331f6e1d22433631be1', ...
-    'Linux_x64',  '01984f66cafd96d2675a612e99c274df9a7bc7e1ae9a453069baef3a89e26744');
+    'macOS_arm64','SET-AFTER-BUILD-macOS_arm64', ...
+    'Windows_x64','SET-AFTER-BUILD-Windows_x64', ...
+    'Linux_x64',  'SET-AFTER-BUILD-Linux_x64');
 
 switch computer('arch')
     case 'maca64';  plat = 'macOS_arm64';
@@ -69,7 +69,7 @@ if exist(exe,'file') && ~force
     return
 end
 
-top  = ['FODC_V1.0_' plat];
+top  = ['FODC_V2.0_' plat];
 url  = sprintf('%s/releases/download/%s/%s.zip',repo,tag,top);
 work = tempname; mkdir(work);
 cleanup = onCleanup(@() removeIfThere(work));
@@ -92,7 +92,7 @@ end
 fprintf('Checking the download ...\n');
 got = sha256(zipFile);
 if ~strcmpi(got,sums.(plat))
-    error('FODC:Checksum', ['The downloaded file does not match the published FODC V1.0 package ' ...
+    error('FODC:Checksum', ['The downloaded file does not match the published FODC V2.0 package ' ...
           '(SHA-256 %s). It has not been installed. Please try again.'], got);
 end
 

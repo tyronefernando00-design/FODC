@@ -104,7 +104,7 @@ In Python: `res.Lcal` and `res.redesign(poles)`.
 
 ## Where FODC fits
 
-![Functional observers: from Luenberger (1966) to Darouach (2000) to Fernando (2026)](docs/FODC_where_it_fits_v5.png)
+![Functional observers: from Luenberger (1966) to Darouach (2000) to Fernando (2026)](docs/FODC_where_it_fits_v6.png)
 
 **Luenberger (1966)** estimates the unmeasured part of the state with an observer of order n − p. **Darouach (2000)** gave the conditions for an observer of the same order r as the functional z = Lx. **Functional observability** decides whether z can be estimated by an observer of some order: it was defined by Fernando, Trinh and Jennings (IEEE TAC, 2010), and its rank condition is given in Fernando, Jennings and Trinh (ICIAfS, 2010). **FODC (Fernando, 2026)** finds that order: it certifies the minimum order q_min, between r and n₀ − p (n₀ = rank 𝒪_C, the dimension of the observable subsystem), and returns the augmented functional 𝓛 = [L; R] to which Darouach's design is then applied. Luenberger's and Darouach's observers are the two ends of this range.
 
@@ -135,9 +135,9 @@ FODC was run on 2,000 test systems in four categories. The table counts the syst
 
 FO: functionally observable. Invalid input: rank [C; L] < p + r. Systems that are not FO have no observer of any order, so no route can succeed. Route percentages are of the FO systems; the other percentages are of all systems. Every certificate is exact and passed FODC's independent audit. The generators of the large, sensor and structured sets, with their seeds, are in [`benchmarks/`](benchmarks/).
 
-![How FODC certifies the minimum order q_min](docs/FODC_how_qmin_axis_v2.png)
+![How FODC certifies the minimum order q_min](docs/FODC_how_qmin_axis_v3.png)
 
-Every order from q₀ to n₀ − p is decided exactly, so the q_min that FODC reports is certified. When every ηⱼ = 1 and (A, C) is observable, the green band runs from r to n − p, with Darouach's and Luenberger's observers at its two ends. Condition (A) is the algebraic observer condition and condition (S) the spectral condition of the FODC papers. The full figure and details are in [§9 of the user guide](USER_GUIDE.md#9-how-q_min-is-certified).
+q_min lies between q₀ and n₀ − p. FODC finds it directly from the formula q_min = n₀ − p − Σⱼ bⱼ ([arXiv:2609.37992](https://arxiv.org/abs/2609.37992)), where b is the greatest feasible chain-length profile, found by an exact test, so the q_min that FODC reports is certified. When every ηⱼ = 1 and (A, C) is observable, the green band runs from r to n − p, with Darouach's and Luenberger's observers at its two ends. Condition (A) is the algebraic observer condition and condition (S) the spectral condition of the FODC papers. The full figure and details are in [§9 of the user guide](USER_GUIDE.md#9-how-q_min-is-certified).
 
 ## Contents
 

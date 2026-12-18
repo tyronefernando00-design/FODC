@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FODC Solver - the standalone solver called by FODC.m (FODC V1.0, Functional Observer Design Calculator).
+"""FODC Solver - the standalone solver called by FODC.m (FODC V2.0, Functional Observer Design Calculator).
 
 Protocol (FODC-MATLAB-1.0, file based, no Python needed on the MATLAB side):
 
@@ -37,8 +37,8 @@ import sys
 os.environ.setdefault('SYMPY_GROUND_TYPES', 'gmpy')
 
 PROTOCOL = 'FODC-MATLAB-1.0'
-ENGINE_VERSION = 'V1.0'
-ENGINE_BUILD_NOTE = 'based on internal development version V5.26'
+ENGINE_VERSION = 'V2.0'
+ENGINE_BUILD_NOTE = 'exact minimum-order formula; based on internal development version V5.26'
 ACCEPTED_PROTOCOLS = {'FODC-MATLAB-1.0', 'V5.22-MATLAB-0.1', None}
 
 
@@ -296,6 +296,8 @@ def _minimum_proof(rep):
             return 'CHAIN_DECISION_RANDOMIZED'
         if any((c or {}).get('type') == 'CHAIN_DECISION_EXACT' for c in certs):
             return 'CHAIN_DECISION_EXACT'
+        if any((c or {}).get('type') == 'MINIMUM_ORDER_FORMULA_EXACT' for c in certs):
+            return 'MINIMUM_ORDER_FORMULA_EXACT'
         return 'EXACT' if rep.get('minimum', {}).get('status') == 'PROVED_MINIMUM' else 'NONE'
     except Exception:
         return 'UNKNOWN'

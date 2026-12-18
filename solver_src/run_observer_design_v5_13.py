@@ -257,6 +257,7 @@ def analyse_and_design(A,B,C,L,*,quick=False,known_witnesses=None,full_spectrum=
     chain_infeasible={}
     chain_decision=None
     q_chain=None
+    formula=None
     if CHAIN_OPTS.get('decision',True) and not orders_requested:
         # V5.25 (research): chain decision procedure.  Every witness is a sum of at most p
         # Krylov chains inside ker C ∩ ker L with independent exits; each chain-length
@@ -276,7 +277,10 @@ def analyse_and_design(A,B,C,L,*,quick=False,known_witnesses=None,full_spectrum=
             print(f'[CHAIN DECISION] time limit {_dlim:.0f} s',flush=True)
             try:
                 with _deadline(1.25*_dlim) as _own:
-                    dres=decide_qmin(A,C,L,q_lo=info['q0'],q_hi=info['qTerminal'],time_limit=_dlim)
+                    # V2.0: when the exact formula is available, the exact rules get a short budget
+                    # per partition (5 s); a system they cannot settle goes to the formula
+                    _es=5 if CHAIN_OPTS.get('formula',True) else 60
+                    dres=decide_qmin(A,C,L,q_lo=info['q0'],q_hi=info['qTerminal'],time_limit=_dlim,exact_seconds=_es)
             except _StageTimeout:
                 if not _own.fired:
                     raise
@@ -334,7 +338,87 @@ def analyse_and_design(A,B,C,L,*,quick=False,known_witnesses=None,full_spectrum=
         except Exception as err:
             chain_decision={'status':'NOT_COMPLETED','reason':str(err)[:200]}
             print('[CHAIN DECISION] not completed: '+str(err)[:120],flush=True)
-    if CHAIN_OPTS.get('enabled',True) and fo.get('rank_observability')==A.rows:
+    # V2.0: the V1.0 chain decision above is kept when it decides q_min with exact certificates
+    # only (it is fast).  Otherwise (some lower order excluded only by the randomized test, time
+    # limit, or failure) the exact minimum-order formula decides q_min.
+    _v1_exact=(chain_decision is not None and chain_decision.get('status')=='DECIDED'
+               and all((c or {}).get('type')=='CHAIN_DECISION_EXACT' for c in chain_infeasible.values()))
+    if _v1_exact:
+        print('[MINIMUM-ORDER FORMULA] not needed: the chain decision certified q_min with exact rules only',flush=True)
+    if CHAIN_OPTS.get('formula',True) and not orders_requested and not _v1_exact:
+        # V2.0: exact minimum order by the greatest feasible chain-length profile (paper 2,
+        # Section VIII): q_min = n0 - p - sum(b_j).  Every decision is exact; the witness Z* at
+        # q_min is passed to the order analysis (re-verified there by test_fixed_z), and orders
+        # q0..q_min-1 receive the formula certificate (rechecked independently by the audit).
+        # If the formula does not complete, the V1.0 chain decision result (if any) is kept.
+        try:
+            from min_order_formula_v2 import minimum_order as _formula
+            _flim=CHAIN_OPTS.get('formula_time_limit',300)
+            if DESIGN_OPTS.get('deadline_at') is not None:
+                _flim=max(_flim,0.5*(DESIGN_OPTS['deadline_at']-time.time()))
+            print(f'[MINIMUM-ORDER FORMULA] time limit {_flim:.0f} s',flush=True)
+            fres=_formula(A,C,L,time_limit=_flim)
+            if fres['q_min']<info['q0']:
+                raise AssertionError(f'formula q_min={fres["q_min"]} below the proved lower bound q0={info["q0"]}')
+            if q_chain is not None and q_chain!=fres['q_min']:
+                print(f'[MINIMUM-ORDER FORMULA] note: the randomized chain decision gave q={q_chain}; '
+                      f'the exact formula gives q={fres["q_min"]}',flush=True)
+            q_chain=fres['q_min']
+            chain_infeasible.clear()
+            formula={k:fres[k] for k in ('q_min','profile','n0','p','rho0','rho','q0','q_LB','rV','v','seconds')}
+            known_witnesses[q_chain]=fres['Z']
+            cert={'type':'MINIMUM_ORDER_FORMULA_EXACT','q_min':fres['q_min'],'profile':fres['profile'],
+                  'n0':fres['n0'],'p':fres['p'],'rho0':fres['rho0'],'rho':fres['rho'],
+                  'decisions':fres['decisions'],
+                  'proof':'Greatest feasible chain-length profile b (prefix criterion, exact); '
+                          'q_min = n0 - p - sum(b). Every order below q_min would require a '
+                          'feasible profile exceeding b at its first differing position, which '
+                          'contradicts one of the recorded exact rejections.',
+                  'requiresFullPoleAssignability':True}
+            for qq in range(info['q0'],q_chain):
+                chain_infeasible[qq]=cert
+            chain_decision={'status':'DECIDED','q_min':q_chain,'method':'MINIMUM_ORDER_FORMULA_EXACT',
+                            'seconds':fres['seconds']}
+            print(f'[MINIMUM-ORDER FORMULA] q_min = n0 - p - sum(b) = {fres["n0"]} - {fres["p"]} - '
+                  f'{sum(fres["profile"])} = {q_chain}; profile b = {fres["profile"]}; '
+                  f'rho0 = {fres["rho0"]}, q0 = {fres["q0"]}, q_LB = {fres["q_LB"]} '
+                  f'({fres["seconds"]} s)',flush=True)
+        except Exception as err:
+            formula={'status':'NOT_COMPLETED','reason':str(err)[:200]}
+            print('[MINIMUM-ORDER FORMULA] not completed ('+str(err)[:120]+'); the chain decision result is kept',flush=True)
+    if (_v1_exact and CHAIN_OPTS.get('witness_from_partition',False) and q_chain is not None
+            and q_chain not in known_witnesses and dres.get('orders',{}).get(q_chain)):
+        # V2.0 (experimental, off by default: on 82 test systems the witnesses it gives led to
+        # better-conditioned observers in 12 cases and worse in 11, so the search is kept): build the
+        # witness at q_min directly from the chain-length partition
+        # that the chain decision found feasible, with exact verification (random chain starts,
+        # exits independent, full column rank at every complex frequency), instead of a second
+        # search.  The order analysis re-verifies it (test_fixed_z).
+        try:
+            from min_order_formula_v2 import MinOrderFormula as _MOF
+            t_w=time.time()
+            _feas=[pp for pp in dres['orders'][q_chain]['partitions'] if str(pp.get('outcome','')).startswith('PASS')]
+            for pp in _feas[:2]:
+                _M=_MOF(A,C,L)
+                _ks=tuple(sorted(pp['partition'],reverse=True))
+                _st=_M.witness(_ks,tries=4,height=20) if _ks else []
+                if _st is None:
+                    continue
+                _ch=[]
+                for _k,_z in zip(_ks,_st):
+                    _w=_z
+                    for _ in range(_k):
+                        _ch.append(_w); _w=A*_w
+                _Z=sp.Matrix.hstack(_M.U,*_ch) if (_M.U.cols or _ch) else sp.zeros(A.rows,0)
+                if _Z.shape==(A.rows,A.rows-C.rows-q_chain):
+                    known_witnesses[q_chain]=_Z
+                    chain_info={'q':q_chain,'seconds':round(time.time()-t_w,1),'lengths':list(_ks),'source':'chain decision partition'}
+                    print(f'[CHAIN WITNESS] exact witness at q={q_chain} built from the feasible partition {list(_ks)} '
+                          f'({chain_info["seconds"]} s); passed to the order analysis',flush=True)
+                    break
+        except Exception as err:
+            print('[CHAIN WITNESS] witness from the partition not built: '+str(err)[:120],flush=True)
+    if (formula is None or 'status' in formula) and q_chain not in known_witnesses and CHAIN_OPTS.get('enabled',True) and fo.get('rank_observability')==A.rows:
         # (skipped when n0 < n: the engine's observable-quotient reduction is faster there, and
         #  a supplied full-dimensional witness would be verified on the unreduced system)
         # V5.24 (experimental): exact Krylov-chain witness search before the order analysis.
@@ -374,15 +458,21 @@ def analyse_and_design(A,B,C,L,*,quick=False,known_witnesses=None,full_spectrum=
     q0status=q0entry['feasibility'] if q0entry is not None else 'NOT_EXAMINED'
     chosen=next((o for o in r['orders'] if o['feasibility']=='PROVED_FEASIBLE'
                  and o.get('witness')),None)
-    result=dict(version='V1.0',functional_observable=True,functional_observability=fo,eta=info['eta'],q0=info['q0'],q0_feasibility=q0status,
+    result=dict(version='V2.0',functional_observable=True,functional_observability=fo,eta=info['eta'],q0=info['q0'],q0_feasibility=q0status,
                 qTerminal=info['qTerminal'],minimum=r['minimum'],
                 order_statuses=[(o['q'],o['feasibility']) for o in r['orders']],
                 Lcal=None,standard=None,observer_status='NOT_DESIGNED',analysis=r,
                 design_skipped=bool(no_design),quotient_enabled=quotient_enabled,
-                chain_witness=chain_info,chain_decision=chain_decision)
+                chain_witness=chain_info,chain_decision=chain_decision,minimum_order_formula=formula)
     try:
-        from chain_decision_modp_v5_25 import chain_lower_bound
-        result['lower_bound']=chain_lower_bound(A,C,L,info['q0'])
+        if formula is not None and 'status' not in formula:
+            # V2.0: paper 2, Theorem 10: q_LB = n0 - p - sum_k min(rho0 - 1, rho_k)
+            result['lower_bound']={'status':'COMPUTED','n0':formula['n0'],'q0':formula['q0'],'q_LB':formula['q_LB'],
+                                   'rho0':formula['rho0'],'rho':formula['rho'],
+                                   'profile':formula['profile'],'q_min':formula['q_min']}
+        else:
+            from chain_decision_modp_v5_25 import chain_lower_bound
+            result['lower_bound']=chain_lower_bound(A,C,L,info['q0'])
     except Exception as err:
         result['lower_bound']={'status':'NOT_COMPUTED','reason':str(err)[:200]}
     if chosen is None or no_design:return result
@@ -748,7 +838,7 @@ def _run_standard_stage(result,A,B,C,L,Lcal,ob,limit,max_err,attempts,allow_pole
 
 def format_standard_observer(R):
     st=R.get('standard_stage') or {}; o=R.get('standard_observer')
-    out=['FODC V1.0 — STANDARD OBSERVER FORM','='*70,
+    out=['FODC V2.0 — STANDARD OBSERVER FORM','='*70,
          'Equations:  wdot = N w + J y + H u ;  zhat = [I_r 0] (w + E y)   (w + E y estimates Lcal x; first r rows estimate L x)',
          '            P = Lcal - E C,  P A - N P - J C = 0,  H = P B,  first r rows of Lcal = L',
          'Status: '+str(st.get('status')),
@@ -951,7 +1041,7 @@ def _run_fixed_pole_search(result,A,B,C,L,poles,limit,max_err,n_random,budget):
 def format_fixed_pole_search(R):
     rep=R.get('fixed_pole_search') or {}
     o=R.get('fixed_pole_selection')
-    out=['FODC V1.0 — FIXED-POLE DESIGN SEARCH (same certified order, same prescribed poles)','='*70,
+    out=['FODC V2.0 — FIXED-POLE DESIGN SEARCH (same certified order, same prescribed poles)','='*70,
          'Status: '+str(rep.get('status')),'Prescribed poles (unchanged): '+', '.join(rep.get('prescribed_poles',[])),
          'Method: '+str(rep.get('method','')),
          'Recommended realization overall: '+str(R.get('recommended_realization'))]
@@ -995,7 +1085,7 @@ def format_fixed_pole_search(R):
 
 
 def format_report(R,A,B,C,L,show_inputs=True):
-    chunks=['FODC V1.0 — CERTIFICATION AND OBSERVER DESIGN','='*70]
+    chunks=['FODC V2.0 — CERTIFICATION AND OBSERVER DESIGN','='*70]
     if show_inputs:
         for name,m in (('A',A),('B',B),('C',C),('L',L)):
             chunks += [f'\n{name} =',_matrix_table(m)]
@@ -1130,7 +1220,7 @@ def format_bounded_observer(R):
     rep=R.get('bounded_coefficients') or {}
     sel=R.get('bounded_selection')
     lim=rep.get('limit')
-    out=['FODC V1.0 — BOUNDED-COEFFICIENT OBSERVER REALIZATION','='*70,
+    out=['FODC V2.0 — BOUNDED-COEFFICIENT OBSERVER REALIZATION','='*70,
          f"Target: max|entry| of N, J, H, E below {lim} (Lcal / C_z / P are not limited).",
          'Status: '+str(rep.get('status'))]
     for a in rep.get('attempts',[]):
@@ -1299,7 +1389,7 @@ def _report_json(R):
 
 def format_certification_diagnostics(R):
     """Human-readable per-order evidence, not a substitute for an audit."""
-    out=['FODC V1.0 — CERTIFICATION DIAGNOSTICS',
+    out=['FODC V2.0 — CERTIFICATION DIAGNOSTICS',
          '='*70,
          'Structural certificates are exact mathematical implications.',
          'A bounded chart search or a solver summary is not a portable UNSAT proof.',
@@ -1505,7 +1595,7 @@ def redesign_after_minimum(A,B,C,L,baseline,pole_spec,dest,attempts=400,
             out.pop(_k,None)
     (second/'observer_results.json').write_text(json.dumps(out,indent=2)+'\n',encoding='utf-8')
     _save_high_precision_sensitivity(ob,second,high_precision_sensitivity_digits)
-    report=['FODC V1.0 — SECOND-STAGE USER POLE REDESIGN',
+    report=['FODC V2.0 — SECOND-STAGE USER POLE REDESIGN',
          'Minimum order certified in default-pole run: q='+str(q),
          'Original default poles: '+str(baseline['poles']),
          'User-requested poles: '+str(out['requested_poles']),
@@ -1543,6 +1633,8 @@ def run():
     p.add_argument('--fresh',action='store_true',help='Ignore matching checkpoint and recompute charts')
     p.add_argument('--no-chain-witness',action='store_true',help='Disable the V5.24 Krylov-chain witness pre-search')
     p.add_argument('--no-chain-decision',action='store_true',help='Disable the V5.25 chain decision procedure for the minimum order')
+    p.add_argument('--no-formula',action='store_true',help='Disable the V2.0 exact minimum-order formula (use the V1.0 chain decision)')
+    p.add_argument('--witness-from-partition',action='store_true',help='(experimental) Build the witness at q_min from the chain decision partition instead of searching')
     p.add_argument('--chart-timeout',type=float,default=40,metavar='SEC',help='Hard wall-clock limit per chart (default 40s)')
     p.add_argument('--run-timeout',type=float,default=300,metavar='SEC',help='Total analysis budget (default 300s)')
     p.add_argument('--heartbeat',type=float,default=10,metavar='SEC',help='Progress heartbeat interval (default 10s)')
@@ -1641,7 +1733,7 @@ def run():
                    help='Run separate exact Smith-form/structural audit after producing a certificate manifest (can be slower)')
     args=p.parse_args()
     TIGHT_OPTS.update(budget=args.tight_search_budget,random=args.tight_search_random)
-    CHAIN_OPTS.update(enabled=not args.no_chain_witness,decision=not args.no_chain_decision)
+    CHAIN_OPTS.update(enabled=not args.no_chain_witness,decision=not args.no_chain_decision,formula=not args.no_formula,witness_from_partition=args.witness_from_partition)
     POLE_OPTS.update(enabled=not args.no_optimize_poles,objective=args.pole_objective,min_decay=args.min_pole_decay,budget=args.pole_search_budget)
     REALIZATION_OPTS.update(balance=not args.no_balanced_realization)
     if args.auto_poles:

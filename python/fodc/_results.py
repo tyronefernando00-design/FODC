@@ -315,7 +315,8 @@ class Result:
     def summary(self):
         out = []
         if self.status == 'PROVED_MINIMUM':
-            proof = {'CHAIN_DECISION_EXACT': 'exact certificates (incl. chain decision)',
+            proof = {'MINIMUM_ORDER_FORMULA_EXACT': 'the exact minimum-order formula',
+                     'CHAIN_DECISION_EXACT': 'exact certificates (incl. chain decision)',
                      'CHAIN_DECISION_RANDOMIZED': 'chain decision (partly randomized certificate)'}.get(
                          self.proof or '', 'exact certificates')
             out.append(f'Minimum observer order: q_min = {self.q_min}   (proved minimum; lower orders '
@@ -325,8 +326,12 @@ class Result:
                        f'excluded, so q_min <= {self.q_min})')
         if self.lower_bound and 'q_LB' in self.lower_bound:
             att = '   (attained)' if self.proved_minimum and self.q_min == self.lower_bound['q_LB'] else ''
-            out.append('Proved lower bound: q_LB = max(q0, n0 - p - sum_j min(t-1, e_j)) = '
+            out.append('Proved lower bound: q_LB = n0 - p - sum_k min(rho0-1, rho_k) = '
                        f'{self.lower_bound["q_LB"]}{att}')
+        if self.lower_bound and 'profile' in self.lower_bound and self.proved_minimum:
+            b = self.lower_bound['profile']
+            out.append('Minimum-order formula: q_min = n0 - p - sum(b), with greatest feasible '
+                       f'chain-length profile b = {tuple(b)}')
         if self.luenberger_note:
             out.append(self.luenberger_note)
         if self.audit:

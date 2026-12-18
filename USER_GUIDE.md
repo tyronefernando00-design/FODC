@@ -1,4 +1,4 @@
-# FODC V1.0 User Guide
+# FODC V2.0 User Guide
 
 **FODC — Functional Observer Design Calculator**
 *Certified minimum-order functional observers, computed exactly*
@@ -35,7 +35,7 @@ FODC has two parts:
 
 The theory is in the papers listed in §14. The figure shows where FODC fits: Luenberger's observer (order n − p) and Darouach's observer (order r) are the two ends of the range, functional observability decides whether z can be estimated at all, and FODC certifies the minimum order q_min in between and returns the augmented functional 𝓛 to which Darouach's design is applied.
 
-![Functional observers: from Luenberger (1966) to Darouach (2000) to Fernando (2026)](docs/FODC_where_it_fits_v5.png)
+![Functional observers: from Luenberger (1966) to Darouach (2000) to Fernando (2026)](docs/FODC_where_it_fits_v6.png)
 
 Luenberger's and Darouach's routes can each stop in two ways before reaching a minimal observer; FODC stops only when z is not functionally observable, that is, when no functional observer exists.
 
@@ -67,9 +67,9 @@ FO: functionally observable. Invalid input: rank [C; L] < p + r. Systems that ar
 
   | Package | Runs on |
   |---|---|
-  | `FODC_V1.0_macOS_arm64.zip` | Macs with Apple silicon (M1, M2, M3, M4 and later), macOS 11 or later. **Not Intel Macs.** |
-  | `FODC_V1.0_Windows_x64.zip` | 64-bit Windows 10 or 11 on Intel or AMD processors |
-  | `FODC_V1.0_Linux_x64.zip` | 64-bit Linux on Intel or AMD processors (Ubuntu 22.04 or newer, or similar) |
+  | `FODC_V2.0_macOS_arm64.zip` | Macs with Apple silicon (M1, M2, M3, M4 and later), macOS 11 or later. **Not Intel Macs.** |
+  | `FODC_V2.0_Windows_x64.zip` | 64-bit Windows 10 or 11 on Intel or AMD processors |
+  | `FODC_V2.0_Linux_x64.zip` | 64-bit Linux on Intel or AMD processors (Ubuntu 22.04 or newer, or similar) |
 
   To check a Mac: Apple menu → About This Mac → "Chip: Apple M…" (Apple silicon) or "Processor: Intel…".
 - **Other platforms** (Intel Macs, ARM Linux or Windows): build FODC Solver yourself from `solver_src/` (§12) on that computer.
@@ -77,9 +77,9 @@ FO: functionally observable. Invalid input: rank [C; L] < p + r. Systems that ar
 ## 3. Installation
 
 1. Unzip the release and move the folder to where you want to keep it (for example Documents; not Downloads, if you tidy that folder), and keep its layout. The folder is named after the platform
-   (`FODC_V1.0_macOS_arm64`, `FODC_V1.0_Windows_x64` or `FODC_V1.0_Linux_x64`); below it is called `FODC_V1.0`:
+   (`FODC_V2.0_macOS_arm64`, `FODC_V2.0_Windows_x64` or `FODC_V2.0_Linux_x64`); below it is called `FODC_V2.0`:
    ```
-   FODC_V1.0/
+   FODC_V2.0/
      matlab/      FODC.m, FODC_setup.m, FODC_install.m, FODC_tutorial.m, FODC_demo.m, FODC_acceptance_tests.m
      bin/         FODC_Solver  (FODC_Solver.exe on Windows) and its _internal/ folder
      solver_src/  source code of FODC Solver and build scripts
@@ -88,18 +88,18 @@ FO: functionally observable. Invalid input: rank [C; L] < p + r. Systems that ar
    ```
 2. **Run `FODC_setup` once.** In MATLAB's Current Folder panel, open the `matlab` folder of the download (the folder that contains `FODC.m`), then double-click `FODC_setup.m` and press *Run*, or type `FODC_setup`. No path needs to be typed. It adds the folder to the MATLAB path and saves it for future sessions, removes any other copy of FODC from the path, on macOS removes the download block (step 3), checks that FODC Solver is present and prints the version. If you move the FODC folder later, run `FODC_setup` again from its new place.
 
-   On Windows, "Extract All" may add one more folder level, for example `E:\FODC\FODC_V1.0_Windows_x64\FODC_V1.0_Windows_x64\matlab`; just open folders until you see `FODC.m`.
+   On Windows, "Extract All" may add one more folder level, for example `E:\FODC\FODC_V2.0_Windows_x64\FODC_V2.0_Windows_x64\matlab`; just open folders until you see `FODC.m`.
 
    To do the same by hand:
    ```matlab
-   addpath('/full/path/to/FODC_V1.0_Windows_x64/matlab')   % the folder that contains FODC.m
+   addpath('/full/path/to/FODC_V2.0_Windows_x64/matlab')   % the folder that contains FODC.m
    which FODC -all          % should list only this copy
    savepath                 % optional: keep it for future sessions
    FODC('version')          % check the installation
    ```
 3. **macOS:** `FODC_setup` does this for you. If macOS still reports that "FODC_Solver cannot be opened", remove the download block from the FODC folder once, in Terminal:
    ```
-   xattr -dr com.apple.quarantine /full/path/to/FODC_V1.0
+   xattr -dr com.apple.quarantine /full/path/to/FODC_V2.0
    ```
 4. **Windows:** if SmartScreen warns about an unrecognised app, choose *More info → Run anyway* once.
 
@@ -107,7 +107,7 @@ FO: functionally observable. Invalid input: rank [C; L] < p + r. Systems that ar
 ```matlab
 FODC_install            % downloads FODC Solver for this computer from the GitHub release (once)
 ```
-`FODC_install` downloads the V1.0 package for your computer from the GitHub release, checks its SHA-256 checksum, puts FODC Solver in a `bin` folder next to `FODC.m`, and runs the solver's self-test. On macOS it also removes the download block, so step 3 above is not needed. `FODC_install('Force')` downloads it again.
+`FODC_install` downloads the V2.0 package for your computer from the GitHub release, checks its SHA-256 checksum, puts FODC Solver in a `bin` folder next to `FODC.m`, and runs the solver's self-test. On macOS it also removes the download block, so step 3 above is not needed. `FODC_install('Force')` downloads it again.
 
 FODC Solver is the program `bin/FODC_Solver` together with the folder `bin/_internal/` beside it, which holds its libraries; keep the two together. FODC finds the solver automatically in `../bin` or `bin` next to `FODC.m`. If you keep it elsewhere, set the environment variable `FODC_SOLVER` to its full path, or pass `'Executable','/path/to/FODC_Solver'`.
 
@@ -243,9 +243,9 @@ FODC computes in **exact rational arithmetic**.
 
 ## 9. How q_min is certified
 
-![How FODC certifies the minimum order q_min](docs/FODC_how_qmin_v2.png)
+![How FODC certifies the minimum order q_min](docs/FODC_how_qmin_v3.png)
 
-Every order from q₀ to n₀ − p is decided exactly: condition (A) always has solutions there, and condition (S) decides whether an observer of that order exists. Below q₀, condition (A) is impossible; beyond n₀ − p, no observer is possible. q_min is the first order that passes, and it is certified because every lower order is proved infeasible. When every ηⱼ = 1 and (A, C) is observable, the green band runs from r to n − p, with Darouach's and Luenberger's observers at its two ends.
+q_min lies between q₀ and n₀ − p: condition (A) always has solutions there, and condition (S) decides whether an observer of that order exists. Below q₀, condition (A) is impossible; beyond n₀ − p, no observer is possible. Since V2.0, FODC finds q_min directly from the formula q_min = n₀ − p − Σⱼ bⱼ ([arXiv:2609.37992](https://arxiv.org/abs/2609.37992)), where b = (b₁, b₂, …) is the greatest feasible chain-length profile. FODC builds b one entry at a time with an exact prefix test, and every rejected prefix is kept as an exact certificate. Feasible orders may have gaps, so the formula locates q_min without testing the orders one by one. When the chain decision procedure below settles the order quickly with exact rules, FODC uses that result instead. When every ηⱼ = 1 and (A, C) is observable, the green band runs from r to n − p, with Darouach's and Luenberger's observers at its two ends.
 
 FODC looks for the smallest order q at which a *witness subspace* exists: a subspace of ker C ∩ ker L that satisfies the algebraic observer condition (A) and the spectral condition (S) of the papers in §14.
 
@@ -253,6 +253,7 @@ FODC looks for the smallest order q at which a *witness subspace* exists: a subs
 - **Infeasible orders** are excluded by one of the following:
   - **Exact algebraic certificates:** single-output and structural theorems, and exact chart searches.
   - **The chain decision procedure.** Every witness is a sum of Krylov chains z, Az, A²z, … inside ker C ∩ ker L, so an order can be decided by checking the finitely many possible chain lengths. Each one is excluded by an exact rank rule: start spaces, the number of chain exits, a Rado condition, a subspace inclusion, a *fixed invariant part* (rule E7), an exact symbolic computation, or a monotonicity argument. Rule E7 finds a constant subspace F with A F ⊆ F + S for every chain choice, so condition (S) fails for all of them. It proves this identity by exact rank computations at the points of a finite lattice, with no symbolic algebra and no randomness.
+  - **The minimum-order formula (V2.0):** the rejected prefixes of the greatest chain-length profile prove that no order below q_min = n₀ − p − Σⱼ bⱼ is feasible. The audit rechecks each rejection exactly.
   - **Randomized test (fallback):** if no exact rule settles a case within its time limit, that case is tested at random points modulo a large prime. Results that rely on this are labelled as partly randomized. Since rule E7, no case in the benchmarks needs it.
 - **The independent audit** re-derives every certificate from (A, C, L) and reports one of:
   - **PASS:** every step was re-derived exactly.
@@ -316,7 +317,7 @@ During long runs FODC keeps printing progress lines, which shows it is still wor
 
 ## 11. Using FODC from Python (preview)
 
-The `python/` folder holds a Python interface to the same FODC Solver, so Python and MATLAB give the same certified results. It is a preview in V1.0: the interface may still change.
+The `python/` folder holds a Python interface to the same FODC Solver, so Python and MATLAB give the same certified results. It is a preview in V2.0: the interface may still change.
 
 **Getting started.**
 
@@ -387,7 +388,7 @@ See `python/README.md` for details.
 The complete source is in `solver_src/`. It needs Python 3.10 or later; the build script installs all other packages into a private environment.
 
 ```bash
-cd FODC_V1.0/solver_src
+cd FODC_V2.0/solver_src
 bash build_solver_mac.sh          # macOS  (or: bash build_solver_linux.sh)
 build_solver_windows.bat          # Windows, from a Command Prompt
 ```

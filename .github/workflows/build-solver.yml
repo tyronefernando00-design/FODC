@@ -120,17 +120,17 @@ jobs:
       - name: Upload package
         uses: actions/upload-artifact@v4
         with:
-          name: FODC_V1.0_${{ matrix.label }}
-          path: FODC_V1.0_${{ matrix.label }}.zip
+          name: FODC_V2.0_${{ matrix.label }}
+          path: FODC_V2.0_${{ matrix.label }}.zip
           compression-level: 0
       - name: Show the package checksum
         working-directory: .
         run: |
-          h=$(python -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" FODC_V1.0_${{ matrix.label }}.zip)
+          h=$(python -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" FODC_V2.0_${{ matrix.label }}.zip)
           echo "::notice title=SHA-256 ${{ matrix.label }}::$h"
       - name: Attach to release
         if: github.event_name == 'release'
         working-directory: .
-        run: gh release upload "${{ github.event.release.tag_name }}" FODC_V1.0_${{ matrix.label }}.zip --clobber
+        run: gh release upload "${{ github.event.release.tag_name }}" FODC_V2.0_${{ matrix.label }}.zip --clobber
         env:
           GH_TOKEN: ${{ github.token }}

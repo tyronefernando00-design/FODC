@@ -271,10 +271,34 @@ def chain_randomized_recheck(A,C,L,q):
         return {'status':'UNVERIFIED','type':'CHAIN_DECISION_RANDOMIZED','reason':'recheck failed: '+str(err)[:150]}
 
 
+_FORMULA_RECHECK={}
+
+
+def formula_recheck(A,C,L,q,certificate):
+    """V2.0: independent recheck of a minimum-order formula certificate from A,C,L: the chain
+    data are recomputed, every rejection the greedy recursion must have made is re-verified
+    exactly from its recorded evidence (exits, spectral rank at a stated number-field point,
+    or a nonproportional pair of coefficient vectors), and q < q_min = n0 - p - sum(b)."""
+    try:
+        from min_order_formula_v2 import recheck_certificate
+        key=(str(A),str(C),str(L),str(certificate.get('profile')),str(certificate.get('q_min')))
+        if key not in _FORMULA_RECHECK:
+            _FORMULA_RECHECK[key]=recheck_certificate(A,C,L,certificate)
+        ok,why=_FORMULA_RECHECK[key]
+        if ok and not q<certificate['q_min']:
+            ok,why=False,f'order {q} is not below q_min={certificate["q_min"]}'
+        return {'status':'PASS' if ok else 'FAIL','type':'MINIMUM_ORDER_FORMULA_EXACT',
+                'q_min':certificate.get('q_min'),'profile':certificate.get('profile'),'reason':why}
+    except Exception as err:
+        return {'status':'UNVERIFIED','type':'MINIMUM_ORDER_FORMULA_EXACT','reason':'recheck failed: '+str(err)[:150]}
+
+
 def structural_infeasibility_check(A,C,L,q,certificate):
     n,p=A.rows,C.rows
     d=n-p-q
     typ=certificate.get('type','')
+    if typ=='MINIMUM_ORDER_FORMULA_EXACT':
+        return formula_recheck(A,C,L,q,certificate)
     if typ=='CHAIN_DECISION_EXACT':
         return chain_exact_recheck(A,C,L,q)
     if typ=='CHAIN_DECISION_RANDOMIZED':

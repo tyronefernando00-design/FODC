@@ -1,7 +1,7 @@
 % Functional observers: from Luenberger (1966) to Darouach (2000) to Fernando (2026).
 % Standalone figure for the README and the user guide.
 % Build:  pdflatex FODC_overview_theory.tex
-%         pdftoppm -png -r 220 -singlefile FODC_overview_theory.pdf FODC_where_it_fits_v5   (bump the version in the name, and in README.md and USER_GUIDE.md, so browsers do not show a cached copy)
+%         pdftoppm -png -r 220 -singlefile FODC_overview_theory.pdf FODC_where_it_fits_v6   (bump the version in the name, and in README.md and USER_GUIDE.md, so browsers do not show a cached copy)
 \documentclass[border=6pt]{standalone}
 \usepackage{amsmath,amssymb}
 \usepackage[scaled]{helvet}
@@ -45,19 +45,22 @@
   $\dot x = Ax + Bu,\qquad y = Cx\in\mathbb{R}^{p},\qquad z = Lx\in\mathbb{R}^{r},\qquad \operatorname{rank}C = p$};
 
 % ---- three problem statements ------------------------------------
-\node[box=hl, fill=hl!12, line width=1.1pt, minimum width=52mm, minimum height=25mm, anchor=north] (lu) at (-\colx,-1.25) {%
+\node[box=hl, fill=hl!12, line width=1.1pt, minimum width=52mm, minimum height=34mm, anchor=north] (lu) at (-\colx,-1.25) {%
   {\normalsize\bfseries Luenberger (1966), order $n-p$}\\[3pt]
   $L\in\mathbb{R}^{(n-p)\times n},\quad \operatorname{rank}\sm{L\\ C} = n$\\[3pt]
   \src{IEEE Trans.\ Automatic Control 11(2), 1966}};
 
-\node[box=hist, minimum width=52mm, minimum height=25mm, anchor=north] (da) at (0,-1.25) {%
+\node[box=hist, minimum width=52mm, minimum height=34mm, anchor=north] (da) at (0,-1.25) {%
   {\normalsize\bfseries Darouach (2000), order $r$}\\[3pt]
   $L\in\mathbb{R}^{r\times n}$, observer of the same order\\[3pt]
   \src{IEEE Trans.\ Automatic Control 45(5), 2000}};
 
-\node[box=hist, minimum width=52mm, minimum height=25mm, anchor=north] (fe) at (\colx,-1.25) {%
+\node[box=hist, minimum width=52mm, minimum height=34mm, anchor=north] (fe) at (\colx,-1.25) {%
   {\normalsize\bfseries Fernando (2026), order $q_{\min}$}\\[3pt]
-  $L\in\mathbb{R}^{r\times n},\quad r\le q_{\min}\le n_0-p$\\[3pt]
+  {\footnotesize under functional observability of $(A,C,L)$:}\\[1pt]
+  $L\in\mathbb{R}^{r\times n},\quad r\le q_{\min}\le n_0-p$\\[2pt]
+  $q_{\min}=n_0-p-\textstyle\sum_j b_j$\\[1pt]
+  {\footnotesize $b$: greatest feasible chain-length profile}\\[3pt]
   \src{arXiv:2609.33615, arXiv:2609.37992}};
 
 % ---- functional observability -------------------------------------

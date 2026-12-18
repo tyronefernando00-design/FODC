@@ -1,7 +1,7 @@
 % How FODC certifies the minimum order q_min.
 % Standalone figure for the user guide (section 9).
 % Build:  pdflatex FODC_how_qmin.tex
-%         pdftoppm -png -r 220 -singlefile FODC_how_qmin.pdf FODC_how_qmin_v1   (bump the version in the name, and in USER_GUIDE.md, so browsers do not show a cached copy)
+%         pdftoppm -png -r 220 -singlefile FODC_how_qmin.pdf FODC_how_qmin_v3   (bump the version in the name, and in USER_GUIDE.md, so browsers do not show a cached copy)
 \documentclass[border=8pt]{standalone}
 \usepackage{amsmath,amssymb}
 \usepackage[scaled]{helvet}
@@ -21,7 +21,7 @@
 
 	% bands
 	\fill[hl!14]     (0.3,-0.2) rectangle (3.0,0.2);    % r .. q0 : (A) impossible
-	\fill[result!18] (3.0,-0.2) rectangle (8.2,0.2);    % q0 .. n0-p : each order decided exactly
+	\fill[result!18] (3.0,-0.2) rectangle (8.2,0.2);    % q0 .. n0-p : q_min lies here
 	\fill[hl!14]     (8.2,-0.2) rectangle (11.0,0.2);   % beyond n0-p : impossible
 
 	% axis
@@ -38,7 +38,7 @@
 
 	% band labels
 	\node[above=5pt, font=\footnotesize, text=hl!80!black, align=center] at (1.65,0) {Condition (A)\\[-1pt]cannot be met};
-	\node[above=5pt, font=\footnotesize, text=result!85!black, align=center] at (5.6,0) {every order decided exactly:\\[-1pt]Condition (A) always holds, Condition (S) decides};
+	\node[above=5pt, font=\footnotesize, text=result!85!black, align=center] at (5.6,0) {$q_{\min}$ lies here, decided exactly:\\[-1pt]Condition (A) always holds, Condition (S) decides};
 	\node[above=5pt, font=\footnotesize, text=hl!80!black] at (9.6,0) {impossible};
 
 	% q0 definition
@@ -55,18 +55,19 @@
 
 	% result
 	\node[draw=result, line width=1.1pt, fill=result!10, rounded corners=3pt, align=left, text width=12.2cm,
-	      font=\footnotesize, text=ink] at (5.6,-3.25) {%
-		\textbf{Output.} $q_{\min}$ is the first order $q\ge q_0$ at which some augmentation $\mathcal L=\left[\begin{smallmatrix}L\\ R\end{smallmatrix}\right]$
-		satisfies both (A) and (S). It is \textbf{certified} (PROVED\_MINIMUM) because every lower order is proved
-		infeasible, and an observer of order $q_{\min}$ is returned. A system that is not functionally observable has no
-		observer of any order and is reported as such.};
+	      font=\footnotesize, text=ink] at (5.6,-3.35) {%
+		\textbf{Output.} $q_{\min}=n_0-p-\sum_j b_j$, where $b=(b_1,b_2,\dots)$ is the greatest feasible chain-length
+		profile (arXiv:2609.37992). FODC builds $b$ one entry at a time with an exact prefix test; every rejected prefix is
+		recorded as an exact certificate, which the audit rechecks. The result is \textbf{certified} (PROVED\_MINIMUM), and an
+		observer $\mathcal L=\left[\begin{smallmatrix}L\\ R\end{smallmatrix}\right]$ of order $q_{\min}$ is returned. A system that is
+		not functionally observable has no observer of any order and is reported as such.};
 
 	% caption
-	\node[align=left, text width=13.4cm, font=\scriptsize, text=ink!80] at (5.6,-4.65) {%
-		$\eta_1,\dots,\eta_r$: functional observability indices of the rows of $L$ (paper 1); $n_0=\operatorname{rank}\mathcal O_C$.
+	\node[align=left, text width=13.4cm, font=\scriptsize, text=ink!80] at (5.6,-5.0) {%
+		$\eta_1,\dots,\eta_r$: functional observability indices of the rows of $L$ (arXiv:2609.33615); $n_0=\operatorname{rank}\mathcal O_C$.
 		(A) and (S): the algebraic and spectral existence conditions for an observer estimating $\mathcal Lx$.
-		Feasible orders may have gaps, so each order in the green band is decided on its own. To save time FODC first
-		reports a proved lower bound $q_{\mathrm{LB}}\ge q_0$ (\texttt{R.lowerBound} in Python): the orders below it are
-		decided infeasible by a theorem rather than tested.};
+		Feasible orders may have gaps, so $q_{\min}$ cannot be found by bisection; the formula locates it without testing
+		the orders one by one. When a quick exact check settles the order first, FODC uses that result. FODC also
+		reports a proved lower bound $q_{\mathrm{LB}}\ge q_0$ (\texttt{R.lowerBound} in Python).};
 \end{tikzpicture}
 \end{document}

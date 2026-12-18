@@ -8,7 +8,7 @@ FODC_Solver[.exe] and _internal/), or the executable itself (e.g. bin/FODC_Solve
 case the _internal/ folder next to it is included too. Its contents go into bin/.
 Symbolic links (used by the macOS Python framework) are kept as links in the zip.
 
-Creates FODC_V1.0_<platform-label>.zip containing the MATLAB calculator,
+Creates FODC_V2.0_<platform-label>.zip containing the MATLAB calculator,
 the solver source code, the documentation and the FODC Solver already placed in bin/.
 Python's zipfile records file permissions, so the solver stays executable
 on macOS and Linux after unzipping.
@@ -19,7 +19,7 @@ import sys
 import stat
 import zipfile
 
-VERSION = "V1.0"
+VERSION = "V2.0"
 # Files placed at the top of the package (paths in the repository; the package keeps
 # them at its top level, as in V1.0).
 TOP_FILES = ["README.md", "USER_GUIDE.md", "docs/USER_GUIDE.pdf", "LICENSE.txt",

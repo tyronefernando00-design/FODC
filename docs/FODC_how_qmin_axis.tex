@@ -1,7 +1,7 @@
 % How FODC certifies the minimum order q_min.
-% Standalone figure for the user guide (section 9).
-% Build:  pdflatex FODC_how_qmin.tex
-%         pdftoppm -png -r 220 -singlefile FODC_how_qmin.pdf FODC_how_qmin_v1   (bump the version in the name, and in USER_GUIDE.md, so browsers do not show a cached copy)
+% Standalone figure for the README (axis only; the full figure is FODC_how_qmin.tex).
+% Build:  pdflatex FODC_how_qmin_axis.tex
+%         pdftoppm -png -r 220 -singlefile FODC_how_qmin_axis.pdf FODC_how_qmin_axis_v3   (bump the version in the name, and in README.md, so browsers do not show a cached copy)
 \documentclass[border=8pt]{standalone}
 \usepackage{amsmath,amssymb}
 \usepackage[scaled]{helvet}
@@ -21,7 +21,7 @@
 
 	% bands
 	\fill[hl!14]     (0.3,-0.2) rectangle (3.0,0.2);    % r .. q0 : (A) impossible
-	\fill[result!18] (3.0,-0.2) rectangle (8.2,0.2);    % q0 .. n0-p : each order decided exactly
+	\fill[result!18] (3.0,-0.2) rectangle (8.2,0.2);    % q0 .. n0-p : q_min lies here
 	\fill[hl!14]     (8.2,-0.2) rectangle (11.0,0.2);   % beyond n0-p : impossible
 
 	% axis
@@ -38,7 +38,7 @@
 
 	% band labels
 	\node[above=5pt, font=\footnotesize, text=hl!80!black, align=center] at (1.65,0) {Condition (A)\\[-1pt]cannot be met};
-	\node[above=5pt, font=\footnotesize, text=result!85!black, align=center] at (5.6,0) {every order decided exactly:\\[-1pt]Condition (A) always holds, Condition (S) decides};
+	\node[above=5pt, font=\footnotesize, text=result!85!black, align=center] at (5.6,0) {$q_{\min}$ lies here, decided exactly:\\[-1pt]Condition (A) always holds, Condition (S) decides};
 	\node[above=5pt, font=\footnotesize, text=hl!80!black] at (9.6,0) {impossible};
 
 	% q0 definition
@@ -52,6 +52,12 @@
 		node[below, font=\scriptsize, align=center, text=ink] {$q_0\to r$ when\\ $\eta_1=\dots=\eta_r=1$} (0.45,-1.0);
 	\draw[-latex, thick, hist] (8.2,-1.0) to[bend right=25]
 		node[below, font=\scriptsize, align=center, text=ink] {$n_0{-}p\to n{-}p$ when\\ $(A,C)$ is observable} (9.85,-1.0);
+
+	% formula (V2.0)
+	\node[draw=result, line width=1.1pt, fill=result!10, rounded corners=3pt, align=center,
+	      font=\footnotesize, text=ink, inner sep=5pt] at (5.6,-2.55) {%
+		FODC finds $q_{\min}$ directly:\quad $q_{\min}=n_0-p-\textstyle\sum_j b_j$\\[2pt]
+		{\scriptsize $b=(b_1,b_2,\dots)$: the greatest feasible chain-length profile, found by an exact prefix test (arXiv:2609.37992)}};
 
 \end{tikzpicture}
 \end{document}

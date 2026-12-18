@@ -60,7 +60,7 @@ def run():
         # K-first exact witness proves q=6 with explicit observer parameters.
         # (chain pre-search disabled so that the engine's own structural witness path is tested)
         log,ten=execute('random_10state_example.py',
-            ['--run-timeout','30','--chart-timeout','5','--no-chain-witness'],root/'tenstate')
+            ['--run-timeout','30','--chart-timeout','5','--no-chain-witness','--no-formula','--no-chain-decision'],root/'tenstate')
         assert ten['functional_observable'] is True
         assert ten['q0']==4
         assert ten['minimum']['status']=='PROVED_MINIMUM' and ten['minimum']['q']==6
@@ -72,15 +72,23 @@ def run():
         print('PASS: user 10-state q4,q5 infeasible; q6 feasible with exact N,J,H,E')
         # same system with the V5.24 chain pre-search (default): identical certified result
         log2,ten2=execute('random_10state_example.py',
-            ['--run-timeout','30','--chart-timeout','5'],root/'tenstate_chain')
+            ['--run-timeout','30','--chart-timeout','5','--no-formula'],root/'tenstate_chain')
         assert ten2['minimum']['status']=='PROVED_MINIMUM' and ten2['minimum']['q']==6
         assert '[CHAIN WITNESS] exact Krylov-chain witness at q=6' in log2
         assert ten2['observer_status']=='EXACTLY_VERIFIED' and all(ten2['checks'].values())
         print('PASS: chain witness pre-search gives the same certified minimum q=6')
+        # same system with the V2.0 exact minimum-order formula (default)
+        log3,ten3=execute('random_10state_example.py',
+            ['--run-timeout','30','--chart-timeout','5','--no-chain-decision'],root/'tenstate_formula')
+        assert ten3['minimum']['status']=='PROVED_MINIMUM' and ten3['minimum']['q']==6
+        assert '[MINIMUM-ORDER FORMULA] q_min = n0 - p - sum(b)' in log3
+        assert ten3['observer_status']=='EXACTLY_VERIFIED' and all(ten3['checks'].values())
+        assert ten3['audit']['status']=='PASS' if isinstance(ten3.get('audit'),dict) else True
+        print('PASS: exact minimum-order formula gives the same certified minimum q=6')
 
         # Two pure 3-state integrator chains (n=6, p=2, r=1): the generic random-system
         # formula predicts 3, but q_min = 2; the proved chain lower bound gives exactly 2.
-        tlog,two=execute('two_chain_6state_example.py',['--run-timeout','30'],root/'twochain')
+        tlog,two=execute('two_chain_6state_example.py',['--run-timeout','30','--no-formula'],root/'twochain')
         assert two['minimum']['status']=='PROVED_MINIMUM' and two['minimum']['q']==2
         assert two['observer_status']=='EXACTLY_VERIFIED' and all(two['checks'].values())
         assert '[CHAIN DECISION] minimum order q=2' in tlog
@@ -90,6 +98,11 @@ def run():
         _r=decide_qmin(_d['A'],_d['C'],_d['L'],q_lo=0)
         assert _r['q_min']==2 and all(o['exact'] for o in _r['orders'].values() if not o['feasible'])
         print('PASS: two-chain 6-state example, q_min = q_LB = 2')
+        flog,ftwo=execute('two_chain_6state_example.py',['--run-timeout','30','--no-chain-decision'],root/'twochain_formula')
+        assert ftwo['minimum']['status']=='PROVED_MINIMUM' and ftwo['minimum']['q']==2
+        assert ftwo['observer_status']=='EXACTLY_VERIFIED' and all(ftwo['checks'].values())
+        assert ftwo['lower_bound']['q_LB']==2 and ftwo['lower_bound']['profile']==[2]
+        print('PASS: two-chain 6-state example with the formula, q_min = q_LB = 2')
 
         # A negative triple must stop BEFORE any expensive certification.
         negative_log,bad=execute('test_nonfunctional.py',[],root/'nonfunctional')
@@ -118,7 +131,33 @@ def run():
         assert r4['minimum']['status'] in ('FEASIBLE_UPPER_BOUND','PROVED_MINIMUM')
         print('PASS: quick-search mode unchanged')
     test_generic_nu_reaches_zero()
+    test_formula_paper_examples()
     print('ALL FODC SOLVER TESTS PASSED')
+
+
+def test_formula_paper_examples():
+    """V2.0: the exact minimum-order formula on the examples of the paper (Section IX), with an
+    independent recheck of each certificate."""
+    import sympy as sp
+    from min_order_formula_v2 import minimum_order, recheck_certificate
+    def e(i,n):
+        v=sp.zeros(1,n); v[i-1]=1; return v
+    def shift(n,maps):
+        A=sp.zeros(n,n)
+        for j,i in maps.items(): A[i-1,j-1]=1
+        return A
+    A=sp.Matrix([[0,1,0,1,0,0,0,0],[0,-1,1,0,0,0,0,-1],[1,0,-1,1,0,0,1,-1],[-1,-1,0,-2,0,0,0,0],
+                 [0,0,0,0,-2,0,0,1],[0,0,0,0,0,-2,1,0],[0,0,0,0,0,-1,-2,1],[0,0,0,0,0,0,1,-2]])
+    C=sp.Matrix([[-2,-2,2,-2,-1,0,1,-3],[0,0,1,2,2,3,-1,-2]])
+    L=sp.Matrix([[-2,-1,-2,-3,-1,3,2,0],[1,-1,-2,1,0,2,0,1]])
+    cases=[('IX-A',A,C,L,4,[2],3,4),
+           ('IX-E',shift(6,{3:1,4:3,5:2}),sp.Matrix.vstack(e(1,6),e(2,6)),sp.Matrix.vstack(e(4,6),e(5,6)),3,[],2,2),
+           ('Remark 7',shift(5,{3:1,4:3,5:2}),sp.Matrix.vstack(e(1,5),e(2,5)),e(5,5),1,[2],1,1)]
+    for name,A,C,L,q,b,q0,qlb in cases:
+        r=minimum_order(A,C,L)
+        assert (r['q_min'],r['profile'],r['q0'],r['q_LB'])==(q,b,q0,qlb),(name,r['q_min'],r['profile'])
+        ok,why=recheck_certificate(A,C,L,r); assert ok,(name,why)
+    print('PASS: minimum-order formula on the paper examples IX-A, IX-E and Remark 7')
 
 
 def test_generic_nu_reaches_zero():

@@ -1,11 +1,11 @@
 #!/bin/bash
-# Assemble the files end users need into  FODC_V1.0_<platform>.zip  (one level
+# Assemble the files end users need into  FODC_V2.0_<platform>.zip  (one level
 # above the FODC folder).  Run after build_solver_mac.sh / build_solver_linux.sh.
 #   cd solver_src && bash make_distribution.sh
 set -euo pipefail
 cd "$(dirname "$0")"
 ROOT=$(cd .. && pwd)
-VER=V1.0
+VER=V2.0
 case "$(uname -s)" in
   Darwin) PLAT="macOS-$(uname -m)";;
   Linux)  PLAT="Linux-$(uname -m)";;
