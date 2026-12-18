@@ -39,7 +39,7 @@ jobs:
           inputs.platforms == 'Windows only' && '["Windows_x64"]' ||
           inputs.platforms == 'macOS only' && '["macOS_arm64"]' ||
           '["Windows_x64","Linux_x64"]') }}
-    runs-on: ${{ matrix.label == 'macOS_arm64' && 'macos-latest' || matrix.label == 'Windows_x64' && 'windows-latest' || 'ubuntu-22.04' }}
+    runs-on: ${{ matrix.label == 'macOS_arm64' && 'macos-26' || matrix.label == 'Windows_x64' && 'windows-latest' || 'ubuntu-22.04' }}
     env:
       SOLVER_EXE: ${{ matrix.label == 'Windows_x64' && 'FODC_Solver.exe' || 'FODC_Solver' }}
       PYTHONUTF8: "1"
