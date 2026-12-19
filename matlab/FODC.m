@@ -42,7 +42,8 @@ function results = FODC(varargin)
 %   'CoefficientLimit'     2000   target (not a requirement) used when optimizing
 %                                 the observer parameters and default poles
 %   'MaxFloat64Error'      1e-6   float64 transfer/impulse screen tolerance
-%   'PoleSearchBudget'     auto   seconds for the pole selection (automatic:
+%   'PoleSearchBudget'     auto   time limit (s) for the pole selection, a safety
+%                                 net: the search is limited by counts (automatic:
 %                                 1800 s up to n = 25, +120 s per extra state)
 %   'HardTimeout'          auto   seconds; the solver stops cleanly after this
 %                                 (automatic: 2 h up to n = 25, +15 min per

@@ -12,7 +12,7 @@ import sysconfig
 from importlib import metadata
 from pathlib import Path
 
-PACKAGES = ['sympy', 'mpmath', 'gmpy2', 'numpy', 'scipy', 'z3-solver', 'pyinstaller']
+PACKAGES = ['sympy', 'mpmath', 'gmpy2', 'python-flint', 'numpy', 'scipy', 'z3-solver', 'pyinstaller']
 NAMES = ('license', 'licence', 'copying', 'notice', 'authors')
 
 

@@ -224,7 +224,7 @@ Options are name/value pairs, for example `FODC(A,B,C,L,'Interactive',false)`.
 | `MinPoleDecay` | `'1/8'` | Smallest allowed \|Re\| of a pole chosen by FODC. |
 | `CoefficientLimit` | `2000` | A target, not a requirement, used when choosing default poles. |
 | `MaxFloat64Error` | `1e-6` | Tolerance of the double-precision check of the observer. |
-| `PoleSearchBudget` | automatic | Seconds allowed for choosing the default poles. Automatic: 1800 s up to n = 25, plus 120 s per extra state. |
+| `PoleSearchBudget` | automatic | Time limit in seconds for choosing the default poles, used as a safety net: the search itself is limited by counts, so its result is the same on every computer unless this limit is reached (the result then reports `time_limited`). Automatic: 1800 s up to n = 25, plus 120 s per extra state. |
 | `HardTimeout` | automatic | Seconds after which the solver stops cleanly. Automatic: 2 h up to n = 25, plus 15 min per extra state. |
 | `Verbose` | `true` | Show the solver's progress. |
 | `WorkDirectory` | temporary folder | Folder for reports and the saved certificate. |

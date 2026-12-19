@@ -167,7 +167,8 @@ def dense_impulse_float64_diagnostic(modal, bal, times=TIMES, dps=80, max_digits
         info['reason'] = 'reference did not converge'; return info
     with np.errstate(all='ignore'):
         for t, R_ in zip(times, cur):
-            Kf = Cf @ expm(Nf*float(sp.Rational(t))) @ Bf
+            import det_float64 as _D          # V2.0.0: fixed-order float64, identical on every processor
+            Kf = _D.matmul(_D.matmul(Cf, _D.expm(Nf*float(sp.Rational(t)))), Bf)
             if not np.isfinite(Kf).all():
                 info.update(status='FAIL_SCREEN', reason='non-finite float64 kernel'); return info
             with mp.workdps(d):

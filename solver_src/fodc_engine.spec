@@ -9,7 +9,7 @@ local = sorted(os.path.splitext(os.path.basename(f))[0] for f in glob.glob(os.pa
                if not os.path.basename(f).startswith(('test_', 'case_', 'edge')) and
                os.path.basename(f) not in ('fodc_engine.py',))
 datas, binaries, hidden = [], [], list(local)
-for pkg in ('z3', 'gmpy2'):              # native libraries: Z3 (ctypes) and GMP/MPFR/MPC for gmpy2
+for pkg in ('z3', 'gmpy2', 'flint'):     # native libraries: Z3 (ctypes), GMP/MPFR/MPC for gmpy2, FLINT (V2.0.0)
     try:
         d, b, h = collect_all(pkg)
         datas += d; binaries += b; hidden += h
@@ -17,7 +17,7 @@ for pkg in ('z3', 'gmpy2'):              # native libraries: Z3 (ctypes) and GMP
         print('WARNING: could not collect', pkg, exc)
 hidden += collect_submodules('mpmath') + ['scipy.linalg', 'scipy.special', 'numpy', 'gmpy2',
            # loaded lazily by CPython for very large integers (int division, int<->str)
-           '_pylong', 'decimal', '_decimal', '_pydecimal', 'stage_deadline']
+           '_pylong', 'decimal', '_decimal', '_pydecimal', 'stage_deadline', 'flint_accel', 'det_float64']
 
 a = Analysis(['fodc_engine.py'], pathex=[here], binaries=binaries, datas=datas,
              hiddenimports=hidden, excludes=['tkinter', 'matplotlib', 'IPython', 'pandas', 'PyQt5', 'PySide6'],

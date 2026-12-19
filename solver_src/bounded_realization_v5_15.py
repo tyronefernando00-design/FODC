@@ -96,6 +96,33 @@ def _logmat(M):
     return out
 
 
+def _lp_exponents(Nl, rowJH, q, r, max_exp):
+    """V2.0.0: integer exponents e (auxiliary rows; e = 0 on the first r) minimising
+    max( rowJH[i] + c2 e_i , Nl[i][j] + c2 (e_i - e_j) ) by a linear programme, then rounding."""
+    import numpy as np
+    from scipy.optimize import linprog
+    c2 = math.log10(2); a = q - r
+    A_rows, b = [], []
+    def add(ci, cj, v):
+        row = np.zeros(a + 1); row[-1] = -1.0
+        if ci is not None and ci >= r: row[ci - r] += c2
+        if cj is not None and cj >= r: row[cj - r] -= c2
+        A_rows.append(row); b.append(-v)
+    for i in range(q):
+        if rowJH[i] != float('-inf'):
+            add(i, None, rowJH[i])
+        for j in range(q):
+            if Nl[i][j] != float('-inf'):
+                add(i, j, Nl[i][j])
+    if not A_rows:
+        return None
+    res = linprog(np.r_[np.zeros(a), 1.0], A_ub=np.array(A_rows), b_ub=np.array(b),
+                  bounds=[(-max_exp, max_exp)]*a + [(None, None)], method='highs')
+    if res.status != 0:
+        return None
+    return [0]*r + [int(round(float(x))) for x in res.x[:a]]
+
+
 def standard_form_bounded(A, B, C, L, Lcal, ob, limit=LIMIT_DEFAULT, max_exp=200):
     """standard-form realization: zero auxiliary E rows, balance auxiliary rows.
 
@@ -133,6 +160,14 @@ def standard_form_bounded(A, B, C, L, Lcal, ob, limit=LIMIT_DEFAULT, max_exp=200
                         val = score(trial)
                         if val < cur - 1e-12:
                             cur, exps, improved = val, trial, True
+        # V2.0.0: the same minimax problem solved as a linear programme on the logarithms (the greedy
+        # search above can stop at a poor local choice); the better of the two exponent sets is kept
+        try:
+            lp = _lp_exponents(Nl, rowJH, q, r, max_exp)
+            if lp is not None and score(lp) < cur - 1e-12:
+                cur, exps = score(lp), lp
+        except Exception:                            # noqa: BLE001 - the greedy result stands
+            pass
     pw = lambda e: sp.Integer(2)**e if e >= 0 else sp.Rational(1, 2**(-e))
     Tm = sp.diag(*[pw(e) for e in exps])
     Ti = sp.diag(*[1/pw(e) for e in exps])
@@ -348,7 +383,10 @@ def transfer_float64_diagnostic(Nm, Jm, Hm, Cz, Ez,
         for w, exact in zip(samples,ref):
             s=complex(0,float(w))
             with np.errstate(over='ignore', invalid='ignore', divide='ignore'):
-                Gf=Cf @ np.linalg.solve(s*np.eye(q)-Nf,Bf)+Df
+                # V2.0.0: fixed-order float64 arithmetic (det_float64), identical on every processor
+                import det_float64 as _D
+                _X=_D.solve_shifted_imag(Nf,Bf,float(w))
+                Gf=(_D.matmul(Cf,_X.real)+Df)+1j*_D.matmul(Cf,_X.imag)
             if not np.isfinite(Gf).all():
                 info.update(status='FAIL_SCREEN',reason=f'Nonfinite float64 transfer at omega={w}')
                 return info
@@ -415,7 +453,8 @@ def sampled_impulse_float64_diagnostic(Nm,Jm,Hm,Cz,times=V515_TIMES,
             return result
         float_impulses=[]
         for t in samples:
-            v=cf@expm(float(t)*nf)@bf
+            import det_float64 as _D              # V2.0.0: identical on every processor
+            v=_D.matmul(_D.matmul(cf,_D.expm(float(t)*nf)),bf)
             if not np.isfinite(v).all():
                 result.update(status='FAIL_SCREEN',reason=f'Nonfinite double impulse response at t={t}')
                 return result

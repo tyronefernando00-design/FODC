@@ -21,6 +21,11 @@ import math
 os.environ.setdefault('SYMPY_GROUND_TYPES','gmpy')   # GMP rational arithmetic (gmpy2), ~2.5x faster
 from pathlib import Path
 import sympy as sp
+try:
+    import flint_accel as _flint_accel   # V2.0.0: exact rref with python-flint when installed
+    _flint_accel.enable()
+except Exception:
+    pass
 from fo_common_v5_11 import matrix,prepare,rank,null_basis,vstack,paper1_example,paper2_example,make_lcal,check_functional_observability
 from v5_13_engine import analyse_orders
 from standard_design_v5_12 import standard_design, PoleAssignmentError
@@ -209,6 +214,89 @@ def _json_mat(m):
 def _form_label(form):
     """Display name only: the STANDARD realization is the standard form zhat=[I_r 0](w+E y)."""
     return str(form).replace('STANDARD','Standard').replace('standard','standard')
+
+
+def _lcal_for_witness(A,C,L,Z,q,short_rows,legacy_augmentation_completion):
+    """The augmented functional Lcal = [L; R] for witness Z, by the same rule as the design."""
+    if A.rows>=25 and short_rows and not legacy_augmentation_completion and q>L.rows:
+        return compact_augmented_functional(C,L,Z)
+    if q>=15 and short_rows:
+        return fast_augmented_functional(C,L,Z)
+    if short_rows:
+        try:
+            return short_augmented_functional(C,L,Z)
+        except (ValueError,TypeError,sp.PolynomialError,ArithmeticError):
+            return make_lcal(A,C,L,Z)
+    return make_lcal(A,C,L,Z)
+
+
+WITNESS_PICK_ALTERNATIVES=16   # V2.0.0: was 4; on structured/0184 the best of 20 had a 9x lower floor
+WITNESS_PICK_SCREEN_SETS=5     # alternatives are first scored on this many pole sets
+WITNESS_PICK_FINALISTS=3       # the best few are then scored on all pole sets
+
+
+def _pick_witness_by_floor(A,B,C,L,Z0,q,short_rows,legacy,attempts,n_alt=WITNESS_PICK_ALTERNATIVES,limit=None):
+    """V2.0.0: the witness fixes the added functionals R and so the observer's Markov
+    parameters, which set a realization-invariant floor on max|N,J,H,E| at each pole set.  Compare
+    the witness Z0 with a few alternative exact witnesses by their lowest floor over the candidate
+    pole sets of the pole search (plus the nominal poles), and return the one with the lowest."""
+    from chain_witness_search_v5_24 import lowest_witness
+    from fo_common_v5_11 import test_fixed_z
+    from pole_optimization_v5_22 import candidate_pole_sets
+    from standard_form_v5_23 import design_floor_log10
+    t0=time.time()
+    base=default_poles(q)
+    sets=[base]+[c['poles'] for c in candidate_pole_sets(base,sp.nsimplify(sp.sympify(POLE_OPTS.get('min_decay','1/8'))))
+                 if c['label']!='scaled x1']
+    def score(Z,which=None):
+        Lc=_lcal_for_witness(A,C,L,Z,q,short_rows,legacy)
+        best=None
+        for P in (sets if which is None else which):
+            try:
+                f=design_floor_log10(A,B,C,sp.Matrix(Lc),L.rows,P,attempts=attempts)
+            except Exception:
+                f=None
+            if f is not None and (best is None or f<best):
+                best=f
+        return best
+    s0=score(Z0)
+    # only when the default witness's lowest floor is at or above the coefficient limit are other
+    # witnesses searched for (otherwise the limit can already be met and nothing is changed)
+    if limit and s0 is not None and s0<math.log10(limit):
+        print(f'[WITNESS PICK] default witness kept (lowest floor 10^{s0:.2f}, {time.time()-t0:.1f} s)',flush=True)
+        return Z0
+    cands=[(Z0,'default')]
+    for seed in range(1,n_alt+1):
+        try:
+            _,Zs,ci=lowest_witness(A,C,L,q,q,draws=6,seed=seed,time_limit=30,start_at_estimate=False)
+        except Exception:
+            continue
+        if Zs is None or Zs.shape!=Z0.shape:
+            continue
+        if any(rank(sp.Matrix.hstack(Zt,Zs))==Zt.cols for Zt,_ in cands):
+            continue
+        if not test_fixed_z(A,C,L,Zs,verify_direct=False)[0]:
+            continue
+        cands.append((Zs,f'search seed {seed}'))
+    scored=[(s0 if s0 is not None else float('inf'),'default',Z0)]
+    # V2.0.0: two stages, limited by counts (not time): every alternative on a few pole sets, then
+    # the best few on all of them
+    pre=[]
+    for Z,lab in cands[1:]:
+        sc=score(Z,sets[:WITNESS_PICK_SCREEN_SETS])
+        pre.append((sc if sc is not None else float('inf'),lab,Z))
+    pre.sort(key=lambda t:t[0])
+    for _,lab,Z in pre[:WITNESS_PICK_FINALISTS]:
+        sc=score(Z)
+        scored.append((sc if sc is not None else float('inf'),lab,Z))
+    s0=scored[0][0]
+    bestsc,lab,Zb=min(scored,key=lambda t:t[0])
+    if bestsc<s0-0.1:
+        print(f'[WITNESS PICK] {len(scored)} witnesses compared in {time.time()-t0:.1f} s; using {lab} '
+              f'(lowest floor 10^{bestsc:.2f} instead of 10^{s0:.2f})',flush=True)
+        return Zb
+    print(f'[WITNESS PICK] {len(scored)} witnesses compared in {time.time()-t0:.1f} s; keeping the default witness',flush=True)
+    return Z0
 
 
 def analyse_and_design(A,B,C,L,*,quick=False,known_witnesses=None,full_spectrum=False,
@@ -429,7 +517,7 @@ def analyse_and_design(A,B,C,L,*,quick=False,known_witnesses=None,full_spectrum=
             t_chain=time.time()
             qlo_c=q_chain if q_chain is not None else info['q0']
             qhi_c=q_chain if q_chain is not None else info['qTerminal']
-            qc,Zc,ci=lowest_witness(A,C,L,qlo_c,qhi_c,draws=6,
+            qc,Zc,ci=lowest_witness(A,C,L,qlo_c,qhi_c,draws=6,seed=int(os.environ.get('FODC_EXP_WITNESS_SEED','0')),
                                     time_limit=CHAIN_OPTS.get('time_limit',120),
                                     start_at_estimate=(q_chain is None))
             chain_info={'q':qc,'seconds':round(time.time()-t_chain,1),
@@ -476,259 +564,349 @@ def analyse_and_design(A,B,C,L,*,quick=False,known_witnesses=None,full_spectrum=
     except Exception as err:
         result['lower_bound']={'status':'NOT_COMPUTED','reason':str(err)[:200]}
     if chosen is None or no_design:return result
-    wit=chosen['witness']
-    Z=matrix(wit['Z'])
-    if C*Z!=sp.zeros(C.rows,Z.cols) or L*Z!=sp.zeros(L.rows,Z.cols):
-        raise AssertionError('Returned Z fails C*Z=L*Z=0')
-    if A.rows>=25 and short_rows and not legacy_augmentation_completion and chosen['q']>L.rows:
-        # V5.13.23: small rational row completion gives a substantially
-        # better-behaved exact design on the challenging n=30 cases.
-        print('[DESIGN] Compact exact rational augmentation row completion (n>=25)',flush=True)
-        Lcal=compact_augmented_functional(C,L,Z)
-    elif chosen['q']>=15 and short_rows:
-        print('[DESIGN] Fast exact nullspace row completion (legacy large q)',flush=True)
-        Lcal=fast_augmented_functional(C,L,Z)
-    elif short_rows:
-        try:
-            Lcal=short_augmented_functional(C,L,Z)
-        except (ValueError,TypeError,sp.PolynomialError,ArithmeticError):
-            Lcal=make_lcal(A,C,L,Z)
-    else:
-        Lcal=make_lcal(A,C,L,Z)
-    if Lcal.rows!=chosen['q']:
-        raise AssertionError(f'Augmentation order {Lcal.rows} != {chosen["q"]}')
-    result.update(Lcal=Lcal,Z_kernel=Z,selected_order=chosen['q'],
-                  selected_status=chosen['feasibility'])
-    try:
-        print('[DESIGN] Constructing functional observer; exact verification follows',flush=True)
-        ob=standard_design(A,B,C,Lcal,attempts=attempts)
-        result['standard']=ob
-        result['observer_status']='EXACTLY_VERIFIED'
-        if augmentation_trials or pole_trials or local_refine_evals or joint_refine_evals or certified_noise_selection:
-            from augmentation_optimization_v5_13_16 import optimise_full_affine_family
-            from joint_numerical_design_v5_13_17 import joint_search, numerical_diagnostics
-            from explore_augmentations_v5_13_16 import explore
-            print(f'[JOINT OPTIMIZATION] Up to {augmentation_trials} new kernel trials, '
-                  f'{pole_trials} randomized gains on each of {pole_kernels} kernels; '
-                  f'objective={augmentation_objective}',flush=True)
-            original_metrics=numerical_diagnostics(Lcal,ob,L.rows,noise_points=noise_grid)
-            candidates=[(Lcal,ob,Z,'first exact observer')]
-            base=optimise_full_affine_family(A,B,C,L,Lcal,ob,shear_steps=2)
-            candidates.append((base['Lcal'],base['observer'],Z,'original Z, optimized representation'))
-            feasible_count=0
-            if augmentation_trials:
-                campaign=explore(A,B,C,L,chosen['q'],trials=augmentation_trials,
-                                 max_feasible=min(30,augmentation_trials),seed=augmentation_seed,
-                                 shear_steps=1,retain_objects=True)
-                feasible_count=campaign['feasible_count']
-                for met,solution,znew in campaign.get('_exact_objects',{}).get('pool',[]):
-                    candidates.append((solution['Lcal'],solution['observer'],znew,
-                                       f'distinct exact Z kernel trial {met["trial"]}'))
-            optimized=joint_search(A,B,C,L,candidates,
-                        pole_trials=pole_trials,pole_kernels=pole_kernels,
-                        seed=augmentation_seed,noise_points=noise_grid,
-                        selected=augmentation_objective,
-                        local_refine_evals=local_refine_evals,
-                        local_refine_directions=local_refine_directions,
-                        local_refine_radius=local_refine_radius,
-                        joint_refine_evals=joint_refine_evals,
-                        joint_refine_dimensions=joint_refine_dimensions,
-                        joint_refine_radius=joint_refine_radius,noise_method=noise_method)
-            winner=optimized['selected']
-            if certified_noise_selection:
-                if winner['observer']['N'].rows>10:
-                    result['certified_noise_selection']={
-                      'status':'NOT_ATTEMPTED_ORDER_TOO_HIGH',
-                      'reason':'Exact Hamiltonian shortlist selection is bounded to q <= 10 by default.',
-                      'global_optimality_certified':False}
-                    print('[CERTIFIED NOISE SELECTION] q>10; retaining heuristic winner',flush=True)
-                else:
-                    from certified_noise_selection_v5_13_21 import (
-                        select_certified_noise,audit_certified_noise_selection)
-                    print(f'[CERTIFIED NOISE SELECTION] Auditing up to {certified_noise_selection} exact observers at {noise_bound_decimals} decimal places...',flush=True)
-                    selected,cert_report=select_certified_noise(
-                        optimized['pool'],L.rows,
-                        shortlist_size=certified_noise_selection,
-                        decimal_places=noise_bound_decimals,
-                        original_choice=winner,
-                        refine_overlap_decimals=certified_noise_refine_decimals)
-                    if cert_report.get('certified_count',0)>0 and not audit_certified_noise_selection(cert_report,L.rows):
-                        raise AssertionError('Independent certified-selection audit failed')
-                    result['certified_noise_selection']=cert_report
-                    if selected is not None:winner=selected
-                    optimized['report']['selected_candidate_id']=winner['id']
-                    optimized['report']['selected_objective']=(
-                        'certified_noise_upper_bound' if cert_report.get('certified_count',0)
-                        else augmentation_objective)
-                    if cert_report.get('certified_count',0):
-                        print('[CERTIFIED NOISE SELECTION] '+cert_report['status']+
-                              ', chosen candidate '+str(winner['id'])+
-                              ', ||G||_Hinf in ['+cert_report['selected_lower_exact']+
-                              ', '+cert_report['selected_upper_exact']+')',flush=True)
-                    else:
-                        print('[CERTIFIED NOISE SELECTION] None certified; retaining heuristic winner.',flush=True)
-            Lbest,obbest,Zbest=winner['Lcal'],winner['observer'],winner['Z']
-            if C*Zbest!=sp.zeros(C.rows,Zbest.cols) or L*Zbest!=sp.zeros(L.rows,Zbest.cols):
-                raise AssertionError('Chosen augmented kernel is not admissible')
-            assert obbest['P']*A-obbest['N']*obbest['P']-obbest['J']*C==sp.zeros(obbest['N'].rows,A.rows)
-            assert obbest['H']==obbest['P']*B
-            if Zbest!=Z:
-                chosen['witness']={**chosen['witness'],'Z':Zbest,
-                                   'source':'V5.13.21_JOINT_EXACT_Z'}
-            result['Lcal'],result['standard'],result['Z_kernel']=Lbest,obbest,Zbest
-            joint_report=optimized['report']
-            result['joint_optimization']=joint_report
-            result['joint_alternatives']={
-                objective:{'id':item['id'],'source':item['source'],
-                           'metrics':item['metrics'],
-                           'Z_kernel':_json_mat(item['Z']),
-                           'Lcal':_json_mat(item['Lcal']),
-                           'N':_json_mat(item['observer']['N']),
-                           'J':_json_mat(item['observer']['J']),
-                           'H':_json_mat(item['observer']['H']),
-                           'E':_json_mat(item['observer']['E']),
-                           'poles':[str(x) for x in item['observer']['poles']],
-                           'exact_equations_verified':True}
-                for objective,item in optimized['winners'].items()}
-            if result.get('certified_noise_selection',{}).get('certified_count',0)>0:
-                result['joint_alternatives']['certified-noise']={
-                    'id':winner['id'],'source':winner['source'],
-                    'metrics':winner['metrics'],'Z_kernel':_json_mat(winner['Z']),
-                    'Lcal':_json_mat(winner['Lcal']),
-                    'N':_json_mat(winner['observer']['N']),
-                    'J':_json_mat(winner['observer']['J']),
-                    'H':_json_mat(winner['observer']['H']),
-                    'E':_json_mat(winner['observer']['E']),
-                    'poles':[str(x) for x in winner['observer']['poles']],
-                    'exact_equations_verified':True}
-            result['augmentation_optimization']={
-                'enabled':True,'objective':augmentation_objective,
-                'random_kernel_trials':augmentation_trials,
-                'distinct_feasible_kernels_found':feasible_count,
-                'selected_source':winner['source'],
-                'original_metrics':original_metrics,
-                'selected_metrics':winner['metrics'],
-                'is_global_optimum':False,
-                'caution':'Finite joint exact-design search; float64 conditioning, noise and rounding diagnostics are not mathematical robustness guarantees.'}
-            Lcal,ob=Lbest,obbest
-            print('[JOINT OPTIMIZATION] '+winner['source']+', '
-                  +str(len(optimized['pool']))+' exact candidates, '
-                  +str(len(joint_report['pareto_frontier_ids']))+' nondominated, '
-                  +'max coefficient log10 '+str(round(original_metrics['max_coefficient_log10'],2))
-                  +' -> '+str(round(winner['metrics']['max_coefficient_log10'],2)),flush=True)
-        result['coordinate_scaling']={'enabled':coordinate_scaling,'applied':False}
-        if coordinate_scaling and fixed_pole_conditioning_spread is not None and Lcal.rows>L.rows:
-            from fixed_pole_conditioning_v5_13_24 import optimise_fixed_pole_coordinates
-            print(f'[FIXED POLES] Searching bounded auxiliary-coordinate similarities; prescribed poles unchanged; max spread {fixed_pole_conditioning_spread} decades...',flush=True)
-            search=optimise_fixed_pole_coordinates(A,B,C,L,Lcal,ob,
-                       poles=ob['poles'],max_spread=fixed_pole_conditioning_spread)
-            result['fixed_pole_conditioning']=search['report']
-            result['Lcal'],result['standard']=search['Lcal'],search['observer']
-            Lcal,ob=search['Lcal'],search['observer']
-            print('[FIXED POLES] '+search['report']['status']+'; poles exactly preserved.',flush=True)
-        elif coordinate_scaling and coordinate_balance_spread is not None and Lcal.rows>L.rows:
-            # V5.13.23: exact output-preserving per-auxiliary scaling with a
-            # user-controlled limit on log10(cond_2(T)); no gain is promised.
-            from adaptive_coordinate_balancing_v5_13_23 import balance_verified_observer
-            print(f'[BALANCE] Exact bounded auxiliary-coordinate scaling, maximum scale spread {coordinate_balance_spread} decades...',flush=True)
-            balanced=balance_verified_observer(A,B,C,L,Lcal,ob,max_spread=coordinate_balance_spread)
-            result['coordinate_scaling']={key:balanced[key] for key in
-                  ('applied','exponents','radix','before_log10','after_log10',
-                   'scale_spread_log10','maximum_spread_allowed',
-                   'target_row_lower_bound_log10','target_row_lower_bound_source','note')}
-            result['coordinate_scaling']['enabled']=True
-            if balanced['applied']:
-                result['Lcal'],result['standard']=balanced['Lcal'],balanced['observer']
-                Lcal,ob=balanced['Lcal'],balanced['observer']
-            print(f"[BALANCE] max coefficient log10: {balanced['before_log10']:.3f} -> {balanced['after_log10']:.3f}; "
-                  f"coordinate log10 condition: {balanced['scale_spread_log10']}",flush=True)
-        elif coordinate_scaling and not (augmentation_trials or pole_trials or local_refine_evals or joint_refine_evals or certified_noise_selection) and Lcal.rows>L.rows:
-            print('[SCALING] Finding a power-of-ten scaling for auxiliary observer coordinates...',flush=True)
+    import copy as _copy
+    def _design(result,Z):
+        result=_copy.copy(result)
+        if C*Z!=sp.zeros(C.rows,Z.cols) or L*Z!=sp.zeros(L.rows,Z.cols):
+            raise AssertionError('Returned Z fails C*Z=L*Z=0')
+        if A.rows>=25 and short_rows and not legacy_augmentation_completion and chosen['q']>L.rows:
+            # V5.13.23: small rational row completion gives a substantially
+            # better-behaved exact design on the challenging n=30 cases.
+            print('[DESIGN] Compact exact rational augmentation row completion (n>=25)',flush=True)
+            Lcal=compact_augmented_functional(C,L,Z)
+        elif chosen['q']>=15 and short_rows:
+            print('[DESIGN] Fast exact nullspace row completion (legacy large q)',flush=True)
+            Lcal=fast_augmented_functional(C,L,Z)
+        elif short_rows:
             try:
-                scaling=scale_verified_observer(A,B,C,L,Lcal,ob)
-                result['coordinate_scaling']={key:scaling[key] for key in ('applied','exponent','before_log10','after_log10','note')}
+                Lcal=short_augmented_functional(C,L,Z)
+            except (ValueError,TypeError,sp.PolynomialError,ArithmeticError):
+                Lcal=make_lcal(A,C,L,Z)
+        else:
+            Lcal=make_lcal(A,C,L,Z)
+        if Lcal.rows!=chosen['q']:
+            raise AssertionError(f'Augmentation order {Lcal.rows} != {chosen["q"]}')
+        result.update(Lcal=Lcal,Z_kernel=Z,selected_order=chosen['q'],
+                      selected_status=chosen['feasibility'])
+        try:
+            print('[DESIGN] Constructing functional observer; exact verification follows',flush=True)
+            ob=standard_design(A,B,C,Lcal,attempts=attempts)
+            result['standard']=ob
+            result['observer_status']='EXACTLY_VERIFIED'
+            if augmentation_trials or pole_trials or local_refine_evals or joint_refine_evals or certified_noise_selection:
+                from augmentation_optimization_v5_13_16 import optimise_full_affine_family
+                from joint_numerical_design_v5_13_17 import joint_search, numerical_diagnostics
+                from explore_augmentations_v5_13_16 import explore
+                print(f'[JOINT OPTIMIZATION] Up to {augmentation_trials} new kernel trials, '
+                      f'{pole_trials} randomized gains on each of {pole_kernels} kernels; '
+                      f'objective={augmentation_objective}',flush=True)
+                original_metrics=numerical_diagnostics(Lcal,ob,L.rows,noise_points=noise_grid)
+                candidates=[(Lcal,ob,Z,'first exact observer')]
+                base=optimise_full_affine_family(A,B,C,L,Lcal,ob,shear_steps=2)
+                candidates.append((base['Lcal'],base['observer'],Z,'original Z, optimized representation'))
+                feasible_count=0
+                if augmentation_trials:
+                    campaign=explore(A,B,C,L,chosen['q'],trials=augmentation_trials,
+                                     max_feasible=min(30,augmentation_trials),seed=augmentation_seed,
+                                     shear_steps=1,retain_objects=True)
+                    feasible_count=campaign['feasible_count']
+                    for met,solution,znew in campaign.get('_exact_objects',{}).get('pool',[]):
+                        candidates.append((solution['Lcal'],solution['observer'],znew,
+                                           f'distinct exact Z kernel trial {met["trial"]}'))
+                optimized=joint_search(A,B,C,L,candidates,
+                            pole_trials=pole_trials,pole_kernels=pole_kernels,
+                            seed=augmentation_seed,noise_points=noise_grid,
+                            selected=augmentation_objective,
+                            local_refine_evals=local_refine_evals,
+                            local_refine_directions=local_refine_directions,
+                            local_refine_radius=local_refine_radius,
+                            joint_refine_evals=joint_refine_evals,
+                            joint_refine_dimensions=joint_refine_dimensions,
+                            joint_refine_radius=joint_refine_radius,noise_method=noise_method)
+                winner=optimized['selected']
+                if certified_noise_selection:
+                    if winner['observer']['N'].rows>10:
+                        result['certified_noise_selection']={
+                          'status':'NOT_ATTEMPTED_ORDER_TOO_HIGH',
+                          'reason':'Exact Hamiltonian shortlist selection is bounded to q <= 10 by default.',
+                          'global_optimality_certified':False}
+                        print('[CERTIFIED NOISE SELECTION] q>10; retaining heuristic winner',flush=True)
+                    else:
+                        from certified_noise_selection_v5_13_21 import (
+                            select_certified_noise,audit_certified_noise_selection)
+                        print(f'[CERTIFIED NOISE SELECTION] Auditing up to {certified_noise_selection} exact observers at {noise_bound_decimals} decimal places...',flush=True)
+                        selected,cert_report=select_certified_noise(
+                            optimized['pool'],L.rows,
+                            shortlist_size=certified_noise_selection,
+                            decimal_places=noise_bound_decimals,
+                            original_choice=winner,
+                            refine_overlap_decimals=certified_noise_refine_decimals)
+                        if cert_report.get('certified_count',0)>0 and not audit_certified_noise_selection(cert_report,L.rows):
+                            raise AssertionError('Independent certified-selection audit failed')
+                        result['certified_noise_selection']=cert_report
+                        if selected is not None:winner=selected
+                        optimized['report']['selected_candidate_id']=winner['id']
+                        optimized['report']['selected_objective']=(
+                            'certified_noise_upper_bound' if cert_report.get('certified_count',0)
+                            else augmentation_objective)
+                        if cert_report.get('certified_count',0):
+                            print('[CERTIFIED NOISE SELECTION] '+cert_report['status']+
+                                  ', chosen candidate '+str(winner['id'])+
+                                  ', ||G||_Hinf in ['+cert_report['selected_lower_exact']+
+                                  ', '+cert_report['selected_upper_exact']+')',flush=True)
+                        else:
+                            print('[CERTIFIED NOISE SELECTION] None certified; retaining heuristic winner.',flush=True)
+                Lbest,obbest,Zbest=winner['Lcal'],winner['observer'],winner['Z']
+                if C*Zbest!=sp.zeros(C.rows,Zbest.cols) or L*Zbest!=sp.zeros(L.rows,Zbest.cols):
+                    raise AssertionError('Chosen augmented kernel is not admissible')
+                assert obbest['P']*A-obbest['N']*obbest['P']-obbest['J']*C==sp.zeros(obbest['N'].rows,A.rows)
+                assert obbest['H']==obbest['P']*B
+                if Zbest!=Z:
+                    chosen['witness']={**chosen['witness'],'Z':Zbest,
+                                       'source':'V5.13.21_JOINT_EXACT_Z'}
+                result['Lcal'],result['standard'],result['Z_kernel']=Lbest,obbest,Zbest
+                joint_report=optimized['report']
+                result['joint_optimization']=joint_report
+                result['joint_alternatives']={
+                    objective:{'id':item['id'],'source':item['source'],
+                               'metrics':item['metrics'],
+                               'Z_kernel':_json_mat(item['Z']),
+                               'Lcal':_json_mat(item['Lcal']),
+                               'N':_json_mat(item['observer']['N']),
+                               'J':_json_mat(item['observer']['J']),
+                               'H':_json_mat(item['observer']['H']),
+                               'E':_json_mat(item['observer']['E']),
+                               'poles':[str(x) for x in item['observer']['poles']],
+                               'exact_equations_verified':True}
+                    for objective,item in optimized['winners'].items()}
+                if result.get('certified_noise_selection',{}).get('certified_count',0)>0:
+                    result['joint_alternatives']['certified-noise']={
+                        'id':winner['id'],'source':winner['source'],
+                        'metrics':winner['metrics'],'Z_kernel':_json_mat(winner['Z']),
+                        'Lcal':_json_mat(winner['Lcal']),
+                        'N':_json_mat(winner['observer']['N']),
+                        'J':_json_mat(winner['observer']['J']),
+                        'H':_json_mat(winner['observer']['H']),
+                        'E':_json_mat(winner['observer']['E']),
+                        'poles':[str(x) for x in winner['observer']['poles']],
+                        'exact_equations_verified':True}
+                result['augmentation_optimization']={
+                    'enabled':True,'objective':augmentation_objective,
+                    'random_kernel_trials':augmentation_trials,
+                    'distinct_feasible_kernels_found':feasible_count,
+                    'selected_source':winner['source'],
+                    'original_metrics':original_metrics,
+                    'selected_metrics':winner['metrics'],
+                    'is_global_optimum':False,
+                    'caution':'Finite joint exact-design search; float64 conditioning, noise and rounding diagnostics are not mathematical robustness guarantees.'}
+                Lcal,ob=Lbest,obbest
+                print('[JOINT OPTIMIZATION] '+winner['source']+', '
+                      +str(len(optimized['pool']))+' exact candidates, '
+                      +str(len(joint_report['pareto_frontier_ids']))+' nondominated, '
+                      +'max coefficient log10 '+str(round(original_metrics['max_coefficient_log10'],2))
+                      +' -> '+str(round(winner['metrics']['max_coefficient_log10'],2)),flush=True)
+            result['coordinate_scaling']={'enabled':coordinate_scaling,'applied':False}
+            if coordinate_scaling and fixed_pole_conditioning_spread is not None and Lcal.rows>L.rows:
+                from fixed_pole_conditioning_v5_13_24 import optimise_fixed_pole_coordinates
+                print(f'[FIXED POLES] Searching bounded auxiliary-coordinate similarities; prescribed poles unchanged; max spread {fixed_pole_conditioning_spread} decades...',flush=True)
+                search=optimise_fixed_pole_coordinates(A,B,C,L,Lcal,ob,
+                           poles=ob['poles'],max_spread=fixed_pole_conditioning_spread)
+                result['fixed_pole_conditioning']=search['report']
+                result['Lcal'],result['standard']=search['Lcal'],search['observer']
+                Lcal,ob=search['Lcal'],search['observer']
+                print('[FIXED POLES] '+search['report']['status']+'; poles exactly preserved.',flush=True)
+            elif coordinate_scaling and coordinate_balance_spread is not None and Lcal.rows>L.rows:
+                # V5.13.23: exact output-preserving per-auxiliary scaling with a
+                # user-controlled limit on log10(cond_2(T)); no gain is promised.
+                from adaptive_coordinate_balancing_v5_13_23 import balance_verified_observer
+                print(f'[BALANCE] Exact bounded auxiliary-coordinate scaling, maximum scale spread {coordinate_balance_spread} decades...',flush=True)
+                balanced=balance_verified_observer(A,B,C,L,Lcal,ob,max_spread=coordinate_balance_spread)
+                result['coordinate_scaling']={key:balanced[key] for key in
+                      ('applied','exponents','radix','before_log10','after_log10',
+                       'scale_spread_log10','maximum_spread_allowed',
+                       'target_row_lower_bound_log10','target_row_lower_bound_source','note')}
                 result['coordinate_scaling']['enabled']=True
-                if scaling['applied']:
-                    result['Lcal']=scaling['Lcal']
-                    result['standard']=scaling['observer']
-                    print(f"[SCALING] auxiliary row factor=10^({scaling['exponent']}); "
-                          f"max coefficient log10: {scaling['before_log10']:.2f} -> "
-                          f"{scaling['after_log10']:.2f}",flush=True)
-                else:
-                    print('[SCALING] No beneficial diagonal scaling; retained original observer.',flush=True)
-            except (ValueError,ArithmeticError,TypeError) as scale_error:
-                # Never discard an exactly verified observer due to optional formatting/scaling.
-                result['coordinate_scaling']={'enabled':True,'applied':False,
-                                              'reason':str(scale_error)}
-                print('[SCALING] Optional scaling unavailable; original exact observer retained.',flush=True)
-        # Evaluate the published 4-decimal representation separately from exact verification.
-        try:
-            result['display_rounding_diagnostics']=rounded_implementation_diagnostics(
-                A,B,C,result['Lcal'],result['standard'],_decimal_4)
-        except (ArithmeticError,ValueError,TypeError) as err:
-            result['display_rounding_diagnostics']={'status':'NOT_COMPLETED','reason':str(err)}
-        # V1.0: all optional tuning runs under one deadline derived from the run time limit;
-        # when it expires the certified, exactly verified observer above is kept (case 156).
-        from stage_deadline import deadline as _deadline, StageTimeout as _StageTimeout
-        _left=None if DESIGN_OPTS.get('deadline_at') is None else max(1.0,DESIGN_OPTS['deadline_at']-time.time())
-        try:
-          with _deadline(_left):
-              if coefficient_limit:
-                  # V5.15: fixed-pole exact realizations; sampled double-precision acceptance is fail-closed.
-                  from bounded_realization_v5_15 import bounded_stage
-                  try:
-                      rep,sel=bounded_stage(A,B,C,L,result['Lcal'],result['standard'],
-                                            limit=coefficient_limit,auto_poles=auto_poles,attempts=attempts,
-                                            max_float_error=max_float64_error,time_budget=auto_poles_budget,
-                                            log=lambda m: print(m,flush=True))
-                  except Exception as err:   # optional stage never discards the verified design
-                      rep,sel={'status':'NOT_COMPLETED','reason':str(err)},None
-                  result['bounded_coefficients']=rep
-                  result['bounded_selection']=sel
-                  print('[COEFFICIENTS] '+rep.get('status','?')+
-                        (f" ({_form_label(rep['selected_form'])} form"+(', POLES SCALED by '+rep['selected_pole_scale'] if rep.get('poles_changed') else '')+')' if rep.get('status')=='LIMIT_MET' else ''),flush=True)
-              if coefficient_limit:
-                  # V5.23.1: the certified design in standard form first; the expensive modal-row and
-                  # tight-family searches run only if it misses the target
-                  pre=None; skip_nominal=False
-                  fl=_design_floor_log10(result['standard'],L)
-                  if POLE_OPTS.get('enabled',True) and fl is not None and fl>=math.log10(coefficient_limit):
-                      # the certified design's invariant rows already exceed the target at the nominal poles,
-                      # so the expensive builds and searches there are skipped and FODC selects the poles
-                      print(f'[STANDARD FORM] nominal poles: exact-design floor {10**fl:.3g} above the target; '
-                            'going directly to pole selection',flush=True)
-                      pre=(None,[{'source':'certified standard design','status':'SKIPPED_FLOOR','floor_log10':round(fl,3)}])
-                      skip_nominal=True
-                      if fixed_pole_search:
+                if balanced['applied']:
+                    result['Lcal'],result['standard']=balanced['Lcal'],balanced['observer']
+                    Lcal,ob=balanced['Lcal'],balanced['observer']
+                print(f"[BALANCE] max coefficient log10: {balanced['before_log10']:.3f} -> {balanced['after_log10']:.3f}; "
+                      f"coordinate log10 condition: {balanced['scale_spread_log10']}",flush=True)
+            elif coordinate_scaling and not (augmentation_trials or pole_trials or local_refine_evals or joint_refine_evals or certified_noise_selection) and Lcal.rows>L.rows:
+                print('[SCALING] Finding a power-of-ten scaling for auxiliary observer coordinates...',flush=True)
+                try:
+                    scaling=scale_verified_observer(A,B,C,L,Lcal,ob)
+                    result['coordinate_scaling']={key:scaling[key] for key in ('applied','exponent','before_log10','after_log10','note')}
+                    result['coordinate_scaling']['enabled']=True
+                    if scaling['applied']:
+                        result['Lcal']=scaling['Lcal']
+                        result['standard']=scaling['observer']
+                        print(f"[SCALING] auxiliary row factor=10^({scaling['exponent']}); "
+                              f"max coefficient log10: {scaling['before_log10']:.2f} -> "
+                              f"{scaling['after_log10']:.2f}",flush=True)
+                    else:
+                        print('[SCALING] No beneficial diagonal scaling; retained original observer.',flush=True)
+                except (ValueError,ArithmeticError,TypeError) as scale_error:
+                    # Never discard an exactly verified observer due to optional formatting/scaling.
+                    result['coordinate_scaling']={'enabled':True,'applied':False,
+                                                  'reason':str(scale_error)}
+                    print('[SCALING] Optional scaling unavailable; original exact observer retained.',flush=True)
+            # Evaluate the published 4-decimal representation separately from exact verification.
+            try:
+                result['display_rounding_diagnostics']=rounded_implementation_diagnostics(
+                    A,B,C,result['Lcal'],result['standard'],_decimal_4)
+            except (ArithmeticError,ValueError,TypeError) as err:
+                result['display_rounding_diagnostics']={'status':'NOT_COMPLETED','reason':str(err)}
+            # V1.0: all optional tuning runs under one deadline derived from the run time limit;
+            # when it expires the certified, exactly verified observer above is kept (case 156).
+            from stage_deadline import deadline as _deadline, StageTimeout as _StageTimeout
+            _left=None if DESIGN_OPTS.get('deadline_at') is None else max(1.0,DESIGN_OPTS['deadline_at']-time.time())
+            try:
+              with _deadline(_left):
+                  if coefficient_limit:
+                      # V5.15: fixed-pole exact realizations; sampled double-precision acceptance is fail-closed.
+                      from bounded_realization_v5_15 import bounded_stage
+                      try:
+                          rep,sel=bounded_stage(A,B,C,L,result['Lcal'],result['standard'],
+                                                limit=coefficient_limit,auto_poles=auto_poles,attempts=attempts,
+                                                max_float_error=max_float64_error,time_budget=auto_poles_budget,
+                                                log=lambda m: print(m,flush=True))
+                      except Exception as err:   # optional stage never discards the verified design
+                          rep,sel={'status':'NOT_COMPLETED','reason':str(err)},None
+                      result['bounded_coefficients']=rep
+                      result['bounded_selection']=sel
+                      print('[COEFFICIENTS] '+rep.get('status','?')+
+                            (f" ({_form_label(rep['selected_form'])} form"+(', POLES SCALED by '+rep['selected_pole_scale'] if rep.get('poles_changed') else '')+')' if rep.get('status')=='LIMIT_MET' else ''),flush=True)
+                  if coefficient_limit:
+                      # V5.23.1: the certified design in standard form first; the expensive modal-row and
+                      # tight-family searches run only if it misses the target
+                      pre=None; skip_nominal=False
+                      fl=_design_floor_log10(result['standard'],L)
+                      if POLE_OPTS.get('enabled',True) and fl is not None and fl>=math.log10(coefficient_limit):
+                          # the certified design's invariant rows already exceed the target at the nominal poles,
+                          # so the expensive builds and searches there are skipped and FODC selects the poles
+                          print(f'[STANDARD FORM] nominal poles: exact-design floor {10**fl:.3g} above the target; '
+                                'going directly to pole selection',flush=True)
+                          pre=(None,[{'source':'certified standard design','status':'SKIPPED_FLOOR','floor_log10':round(fl,3)}])
+                          skip_nominal=True
+                          if fixed_pole_search:
+                              result['fixed_pole_search']={'status':'NOT_NEEDED',
+                                  'reason':'nominal-pole floor far above the target; poles selected by the program'}
+                      else:
+                          pre=_design_standard_first(A,B,C,L,result['standard'],coefficient_limit,max_float64_error)
+                      if skip_nominal:
+                          pass
+                      elif fixed_pole_search and not _pre_accepted(pre):
+                          _run_fixed_pole_search(result,A,B,C,L,result['standard']['poles'],coefficient_limit,
+                                                 max_float64_error,fixed_pole_search_random,fixed_pole_search_budget)
+                      elif fixed_pole_search:
                           result['fixed_pole_search']={'status':'NOT_NEEDED',
-                              'reason':'nominal-pole floor far above the target; poles selected by the program'}
-                  else:
-                      pre=_design_standard_first(A,B,C,L,result['standard'],coefficient_limit,max_float64_error)
-                  if skip_nominal:
-                      pass
-                  elif fixed_pole_search and not _pre_accepted(pre):
-                      _run_fixed_pole_search(result,A,B,C,L,result['standard']['poles'],coefficient_limit,
-                                             max_float64_error,fixed_pole_search_random,fixed_pole_search_budget)
-                  elif fixed_pole_search:
-                      result['fixed_pole_search']={'status':'NOT_NEEDED',
-                          'reason':'certified design already meets the target in standard form'}
-                  _run_standard_stage(result,A,B,C,L,result['Lcal'],result['standard'],coefficient_limit,
-                                      max_float64_error,attempts,allow_pole_selection=POLE_OPTS.get('enabled',True),pre=pre)
-        except _StageTimeout:
-            print('[DESIGN] Time limit for parameter tuning reached; keeping the certified exact observer',flush=True)
-            result['tuning_status']='NOT_COMPLETED_TIME_LIMIT'
-            for _k in ('standard_observer','standard_stage','recommended_realization'):
-                result.pop(_k,None)
-    except (PoleAssignmentError,ValueError) as exc:
-        result['observer_status']='DESIGN_NOT_COMPLETED'
-        result['observer_error']=str(exc)
-    return result
+                              'reason':'certified design already meets the target in standard form'}
+                      _run_standard_stage(result,A,B,C,L,result['Lcal'],result['standard'],coefficient_limit,
+                                          max_float64_error,attempts,allow_pole_selection=POLE_OPTS.get('enabled',True),pre=pre)
+            except _StageTimeout:
+                print('[DESIGN] Time limit for parameter tuning reached; keeping the certified exact observer',flush=True)
+                result['tuning_status']='NOT_COMPLETED_TIME_LIMIT'
+                for _k in ('standard_observer','standard_stage','recommended_realization'):
+                    result.pop(_k,None)
+        except (PoleAssignmentError,ValueError) as exc:
+            result['observer_status']='DESIGN_NOT_COMPLETED'
+            result['observer_error']=str(exc)
+        return result
+    Z0=matrix(chosen['witness']['Z'])
+    if DESIGN_OPTS.get('witness_pick') and fo.get('rank_observability')==A.rows and chosen.get('feasibility')=='PROVED_FEASIBLE':
+        try:
+            Z0=_pick_witness_by_floor(A,B,C,L,Z0,chosen['q'],short_rows,legacy_augmentation_completion,attempts,
+                                      limit=coefficient_limit)
+        except Exception as err:
+            print('[WITNESS PICK] not completed: '+str(err)[:120],flush=True)
+    _t_design=time.time()
+    best=_design(result,Z0)
+    _t_first=time.time()-_t_design
+    # V2.0.0 (experimental): the witness at q_min fixes the observer that the design stages can reach;
+    # when the coefficient target is missed, try further exact witnesses (other seeds of the chain
+    # witness search) and keep the best observer.  Every candidate is designed and verified exactly
+    # in the same way; the certified minimum order is unchanged.
+    def _key(res):
+        so=res.get('standard_observer') or {}
+        return (not bool(so.get('accepted')), so.get('worst_log10', float('inf')))
+    retries=DESIGN_OPTS.get('witness_retries',0)   # opt-in (option witness_retries)
+    if (retries and coefficient_limit and _key(best)[0] and fo.get('rank_observability')==A.rows
+            and chosen.get('feasibility')=='PROVED_FEASIBLE'):
+        best['witness_retries']=[]
+        tried_Z=[]
+        for seed in range(1,retries+1):
+            if DESIGN_OPTS.get('deadline_at') is not None and time.time()>DESIGN_OPTS['deadline_at']-30:
+                break
+            # retries may use at most as much time as the first design took (and at least 30 s)
+            if time.time()-_t_design-_t_first>max(30.0,_t_first):
+                break
+            try:
+                from chain_witness_search_v5_24 import lowest_witness
+                from fo_common_v5_11 import test_fixed_z
+                q_=chosen['q']
+                qc_,Zs,ci_=lowest_witness(A,C,L,q_,q_,draws=6,seed=seed,time_limit=60,start_at_estimate=False)
+                if Zs is None or Zs.shape!=Z0.shape:
+                    continue
+                tried=[Z0]+[w for w in tried_Z]
+                if any(rank(sp.Matrix.hstack(Zt,Zs))==Zt.cols for Zt in tried) and ci_ and ci_.get('lengths'):
+                    # the search returned a subspace already tried: take random exact chain starts
+                    # for the same chain lengths instead (exact witness check in min_order_formula_v2)
+                    from min_order_formula_v2 import MinOrderFormula as _MOF
+                    _M=_MOF(A,C,L,seed=1000+seed)
+                    _ks=tuple(sorted(ci_['lengths'],reverse=True))
+                    _st=_M.witness(_ks,tries=3,height=20)
+                    if _st is not None:
+                        _ch=[]
+                        for _k,_z in zip(_ks,_st):
+                            _w=_z
+                            for _ in range(_k):
+                                _ch.append(_w); _w=A*_w
+                        Zs=sp.Matrix.hstack(_M.U,*_ch) if (_M.U.cols or _ch) else Zs
+                        print(f'[WITNESS RETRY] seed {seed}: search gave a subspace already tried; using random exact chain starts',flush=True)
+                if Zs.shape!=Z0.shape or any(rank(sp.Matrix.hstack(Zt,Zs))==Zt.cols for Zt in tried):
+                    print(f'[WITNESS RETRY] seed {seed} gives no new witness subspace; skipped',flush=True)
+                    continue
+                okw,_=test_fixed_z(A,C,L,Zs,verify_direct=False)
+                if not okw:
+                    continue
+                tried_Z.append(Zs)
+                print(f'[WITNESS RETRY] coefficient target missed; designing with witness seed {seed} '
+                      f'(chain lengths {ci_.get("lengths") if ci_ else None})',flush=True)
+                cand=_design(result,Zs)
+                info_={'seed':seed,'accepted':not _key(cand)[0],'worst_log10':_key(cand)[1]}
+                print(f'[WITNESS RETRY] seed {seed}: '+('target met' if info_['accepted'] else 'target missed')
+                      +f', log10 max|N,J,H,E| = {info_["worst_log10"]:.2f}',flush=True)
+                log_=best.get('witness_retries',[])+[info_]
+                if _key(cand)<_key(best):
+                    cand['witness_source']=f'chain witness search, seed {seed}'
+                    best=cand
+                best['witness_retries']=log_
+                if not _key(best)[0]:
+                    break
+                if abs(info_['worst_log10']-_key(best)[1])<0.05:
+                    # a different witness gave the same coefficients: the obstruction does not depend
+                    # on the witness, so further retries are not tried
+                    break
+            except Exception as err:
+                print('[WITNESS RETRY] not completed: '+str(err)[:120],flush=True)
+    return best
 
+
+
+def _fe(x, d=2):
+    """V2.0.0: format a double-precision error for the log; a missing value prints as n/a."""
+    return 'n/a' if x is None else f'{x:.{d}e}'
 
 TIGHT_OPTS={'budget':600,'random':12}
-DESIGN_OPTS={'deadline_at':None}   # absolute time.time() at which optional tuning must stop
+DESIGN_OPTS={'deadline_at':None,'witness_retries':0,
+             # V2.0.0: choose the witness (the added functionals R) by its coefficient floor when the
+             # default witness's floor is at or above the coefficient limit
+             'witness_pick':True}   # deadline_at: absolute time.time() at which optional tuning must stop
 CHAIN_OPTS={'enabled':True,'time_limit':120,'decision':True,'decision_time_limit':300}
-POLE_OPTS={'enabled':True,'objective':'least-change','min_decay':'1/8','budget':1800}
+POLE_OPTS={'enabled':True,'objective':'least-change','min_decay':'1/8','budget':1800,
+           # V2.0.0: on 346 test systems changing the poles never fixed a double-precision failure of an
+           # observer whose parameters were already small, so the pole search is skipped in that case
+           'skip_when_numeric_only':True}
 
 
 def _design_standard_first(A,B,C,L,ob,limit,max_err):
@@ -755,6 +933,27 @@ def _design_floor_log10(ob,L):
         return math.log10(float(max(vals))) if vals else -math.inf
     except Exception:
         return None
+
+
+def _design_log10_max(ob):
+    """V2.0.0: log10 of max|N,J,H,E| of the certified exact design (exact rationals), or None."""
+    import math as _m
+    best=None
+    try:
+        for k in ('N','J','H','E'):
+            M=ob.get(k) if isinstance(ob,dict) else None
+            if M is None:
+                continue
+            for v in sp.Matrix(M):
+                v=abs(sp.Rational(v))
+                if v==0:
+                    continue
+                lg=_m.log10(v.p)-_m.log10(v.q) if v.p.bit_length()<1000 and v.q.bit_length()<1000 else \
+                    (v.p.bit_length()-v.q.bit_length())*_m.log10(2)
+                best=lg if best is None else max(best,lg)
+    except Exception:
+        return None
+    return best
 
 
 def _pre_accepted(pre):
@@ -792,8 +991,23 @@ def _run_standard_stage(result,A,B,C,L,Lcal,ob,limit,max_err,attempts,allow_pole
             best=b2
     stage['at_requested_poles']=[{k:v for k,v in r_.items() if k!='trace'} for r_ in recs]
     sel=None
+    # V2.0.0: say what stands in the way when the coefficients already meet the target but the
+    # double-precision check fails (changing the poles rarely changes that)
+    numeric_only=(best is not None and not best.get('accepted') and best.get('worst_log10') is not None
+                  and best['worst_log10']<math.log10(limit) and not best.get('numerically_ok'))
+    if numeric_only:
+        errs=[(name,best.get(key)) for name,key in (('transfer','float64_transfer_rel_error'),('impulse','float64_impulse_rel_error'))]
+        bad=[f'{name} error {v:.2e}' for name,v in errs if v is not None and v>max_err]
+        detail=(', '.join(bad)+f' > {max_err:.0e}') if bad else 'the double-precision screen was inconclusive'
+        stage['obstacle']=('the double-precision check fails ('+detail+'); the observer parameters are small (max|N,J,H,E| = '
+                           +f"{10**best['worst_log10']:.4g})")
+        print('[STANDARD FORM] '+stage['obstacle'],flush=True)
     if best is not None and best.get('accepted'):
         sel=dict(best,poles=poles); stage.update(status='ACCEPTED_SAMPLED',poles_changed=False)
+    elif numeric_only and POLE_OPTS.get('skip_when_numeric_only',False):
+        sel=dict(best,poles=poles); stage.update(status='BEST_AVAILABLE',poles_changed=False,
+                                                 pole_selection_skipped='obstacle is the double-precision check, not the coefficients')
+        print('[POLE SELECTION] skipped: the obstacle is the double-precision check, not the coefficient size',flush=True)
     elif allow_pole_selection:
         print(f"[POLE SELECTION] requested poles give no acceptable standard form; selecting poles "
               f"(least change, slowest pole |Re| >= {POLE_OPTS['min_decay']}); order q={len(poles)} unchanged",flush=True)
@@ -821,6 +1035,18 @@ def _run_standard_stage(result,A,B,C,L,Lcal,ob,limit,max_err,attempts,allow_pole
         sel=dict(best,poles=poles); stage.update(status='BEST_AVAILABLE',poles_changed=False)
     else:
         stage.update(status='NO_STANDARD_FORM_ACCEPTED',poles_changed=False)
+    # V2.0.0: an unaccepted standard form larger than the certified exact design is not an improvement
+    # (on set1/structured/0596 the pole search's best was 1e167, the certified design 4e10)
+    if sel is not None and not sel.get('accepted'):
+        dl=_design_log10_max(ob)
+        if dl is not None and sel.get('worst_log10') is not None and dl < sel['worst_log10']:
+            stage.update(status='CERTIFIED_DESIGN_KEPT',poles_changed=False,
+                         rejected_standard_form=dict(max_abs_NJHE_log10=round(float(sel['worst_log10']),3),
+                                                     certified_design_log10=round(dl,3)))
+            stage.pop('selected_pole_label',None)
+            print(f"[STANDARD FORM] best standard form found (10^{sel['worst_log10']:.1f}) is larger than the "
+                  f"certified exact design (10^{dl:.1f}); keeping the certified design",flush=True)
+            sel=None
     if best is not None and not best.get('accepted'):
         stage['best_not_accepted']=dict(source=best.get('source'),construction=best.get('construction'),
                                         max_abs_NJHE=float(10**best['worst_log10']))
@@ -849,7 +1075,7 @@ def format_standard_observer(R):
         lg=o['log10']
         out += ['Largest entries (decimal): '+', '.join(f'max|{k}| = {10**lg[k]:.4g}' for k in ('N','J','H','E','Lcal') if lg[k]>-1e9),
                 f"Coefficient size max|N,J,H,E| = {10**o['worst_log10']:.4g}; invariant floor (rows 1..r of J, H, E) = {10**o['output_row_floor_log10']:.4g}",
-                f"Float64 checks: transfer {o['float64_transfer_rel_error']:.2e}, impulse {o['float64_impulse_rel_error']:.2e}",
+                f"Float64 checks: transfer {_fe(o['float64_transfer_rel_error'],2)}, impulse {_fe(o['float64_impulse_rel_error'],2)}",
                 'Built from: '+str(o.get('source'))+' via '+str(o.get('construction'))]
         for k in ('N','J','H'):
             out += [f'\n{k} =',_decimal_matrix_table(sp.Matrix(o[k]))]
@@ -920,8 +1146,8 @@ def format_pole_optimization(R):
         out += ['','SELECTED POLES ('+('CHANGED' if rep.get('poles_changed') else 'unchanged')+'): '
                 +', '.join(str(x) for x in sel['poles']),
                 'Realization: '+str(sel['source'])+
-                (f"; float64 transfer {sel['float64_transfer_rel_error']:.2e}" if sel.get('float64_transfer_rel_error') is not None else '')+
-                (f", impulse {sel['float64_impulse_rel_error']:.2e}" if sel.get('float64_impulse_rel_error') is not None else ''),
+                (f"; float64 transfer {_fe(sel['float64_transfer_rel_error'],2)}" if sel.get('float64_transfer_rel_error') is not None else '')+
+                (f", impulse {_fe(sel['float64_impulse_rel_error'],2)}" if sel.get('float64_impulse_rel_error') is not None else ''),
                 'Equations: wdot = N w + J y + H u ;  zhat = '+('C_z w + E y' if 'C_z' in rz else 'first r rows of (w + E y)')]
         for k in ('N','J','H','E','C_z'):
             if rz.get(k) is not None:
@@ -975,7 +1201,7 @@ def _run_fixed_pole_search(result,A,B,C,L,poles,limit,max_err,n_random,budget):
                          float64_impulse_rel_error=b['float64_impulse_rel_error'],exact_checks=b['checks'])
                 rep['balanced_attempts'].append(rec)
                 print(f"[REALIZATION] {order}: balanced rational similarity {rec['status']}; transfer "
-                      f"{b['float64_transfer_rel_error']:.2e}, impulse {b['float64_impulse_rel_error']:.2e}",flush=True)
+                      f"{_fe(b['float64_transfer_rel_error'],2)}, impulse {_fe(b['float64_impulse_rel_error'],2)}",flush=True)
                 if b['accepted']:
                     rep=dict(rep,status='ACCEPTED_SAMPLED',selected=dict(order=f'{order} (balanced rational similarity)',
                              float64_transfer_rel_error=b['float64_transfer_rel_error'],
@@ -1051,7 +1277,7 @@ def format_fixed_pole_search(R):
         if 'worst_NJHE_log10' in c:
             out.append(f"  {c['order']:>12}: {c['status']}; modes per row {c['stage_modes']}, free directions "
                        f"{c['stage_free_directions']}; max|N,J,H,E| 10^{c['worst_NJHE_log10']}; "
-                       f"float64 transfer {c['float64_transfer_rel_error']:.2e}, impulse {c['float64_impulse_rel_error']:.2e}")
+                       f"float64 transfer {_fe(c['float64_transfer_rel_error'],2)}, impulse {_fe(c['float64_impulse_rel_error'],2)}")
         else:
             out.append(f"  {c['order']:>12}: {c['status']} {c.get('reason','')}")
     for c in rep.get('balanced_attempts',[]):
@@ -1059,7 +1285,7 @@ def format_fixed_pole_search(R):
             out.append(f"  V5.18 balance {c['order']}: skipped (max|E| = 10^{c['log10_E']} exceeds the limit; E is realization-invariant)")
         else:
             out.append(f"  V5.18 balance {c['order']}: {c['status']}; max|N,J,H,E| 10^{max(c['max_abs_log10'][k] for k in 'NJHE'):.3f}; "
-                       f"float64 transfer {c['float64_transfer_rel_error']:.2e}, impulse {c['float64_impulse_rel_error']:.2e}")
+                       f"float64 transfer {_fe(c['float64_transfer_rel_error'],2)}, impulse {_fe(c['float64_impulse_rel_error'],2)}")
     if o:
         bal=o.get('form')=='BALANCED_RATIONAL_SIMILARITY'
         out += ['','Selected observer:  wdot = N w + J y + H u ;  zhat = C_z w + E y   (zhat estimates L x)',
@@ -1077,7 +1303,7 @@ def format_fixed_pole_search(R):
         for c in t.get('candidates',[]):
             if 'worst_NJHE_log10' in c:
                 out.append(f"  {c['name']} [{c.get('realization')}]: {c['status']}; flag {c['flag_perm']} {c['flag_params']}; max|N,J,H,E| 10^{c['worst_NJHE_log10']}; "
-                           f"float64 transfer {c['float64_transfer_rel_error']:.2e}, impulse {c['float64_impulse_rel_error']:.2e}")
+                           f"float64 transfer {_fe(c['float64_transfer_rel_error'],2)}, impulse {_fe(c['float64_impulse_rel_error'],2)}")
         if R.get('fixed_pole_search',{}).get('selected_observer_source'):
             out.append('Observer shown above: '+R['fixed_pole_search']['selected_observer_source'])
     out.append('\nSampled screens are diagnostics, not certificates of robustness between samples.')
@@ -1254,7 +1480,7 @@ def format_bounded_observer(R):
                 'Obtained from the standard design by Lcal -> T Lcal + D C (T diagonal powers of two).']
     out.append('max|.|  '+', '.join(f'{k}=10^{v:.2f}' for k,v in rz['log10'].items()))
     if rep.get('float64_transfer_rel_error') is not None:
-        out.append(f"float64 transfer-function check vs 40-digit reference: rel. error {rep['float64_transfer_rel_error']:.2e}")
+        out.append(f"float64 transfer-function check vs 40-digit reference: rel. error {_fe(rep['float64_transfer_rel_error'],2)}")
     names=('N','J','H','E','C_z') if rz['form']=='MODAL' else ('N','J','H','E')
     for k in names:
         out += [f'\n{k} =',_decimal_matrix_table(rz[k])]

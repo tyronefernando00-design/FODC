@@ -217,6 +217,10 @@ def _check_ranks(C, L):
             'functionals, obtain them from y, and design the observer for the remaining '
             'functionals. No search was carried out.')
 
+class _SkipFlint(Exception):
+    """Self-test: python-flint absent when running from source (allowed)."""
+
+
 def _float_matrix(M):
     import math
     import sympy as sp
@@ -253,9 +257,47 @@ def _observer_record(json_obs, r, *, source, accepted, notes=None):
         M = _stored(json_obs[k])
         mats[k] = {'shape': [M.rows, M.cols], 'rows': [[str(x) for x in row] for row in M.tolist()]}
         dbl[k] = _float_matrix(M)
+    def _lg10_exact(k):
+        # V2.0.0: largest |entry| of matrix k as log10, from the exact rationals (never overflows)
+        import math, sympy as sp
+        if k not in json_obs:
+            return None
+        best = None
+        for x in _stored(json_obs[k]):
+            x = sp.Rational(x) if not isinstance(x, sp.Rational) else x
+            if x == 0:
+                continue
+            p, q = abs(int(x.p)), int(x.q)
+            lg = (math.log10(p) if p.bit_length() < 1000 else p.bit_length()*math.log10(2)) - \
+                 (math.log10(q) if q.bit_length() < 1000 else q.bit_length()*math.log10(2))
+            best = lg if best is None else max(best, lg)
+        return best
+
+    def mx_log10(*keys):
+        vals = [v for v in (_lg10_exact(k) for k in keys) if v is not None]
+        return max(vals) if vals else None
+
     def mx(*keys):
-        vals = [abs(v) for k in keys if dbl.get(k) for row in dbl[k] for v in row]
-        return max(vals) if vals else 0.0
+        # V2.0.0: from the exact values.  Earlier a matrix too large for double precision was left out,
+        # so the maximum came from the other matrices, or was 0 when all were too large.  A value
+        # beyond double range is reported as the largest double (read: at least this large).
+        import sys, sympy as sp
+        best = None
+        for k in keys:
+            if k not in json_obs:
+                continue
+            for x in _stored(json_obs[k]):
+                a = abs(sp.Rational(x))
+                if best is None or a > best:
+                    best = a
+        if best is None or best == 0:
+            return 0.0
+        try:
+            v = float(best)
+        except OverflowError:
+            return sys.float_info.max
+        return v if v != float('inf') else sys.float_info.max
+
     rec = {'form': 'STANDARD',
            'equations': 'wdot = N*w + J*y + H*u ;  zhat = [I_r 0]*(w + E*y)  '
                         '(w + E*y estimates Lcal*x; its first r rows estimate z = L*x; '
@@ -268,6 +310,7 @@ def _observer_record(json_obs, r, *, source, accepted, notes=None):
            'double_matrices': dbl,
            'max_abs': {k: mx(k) for k in ('N', 'J', 'H', 'E')},
            'max_abs_NJHE': mx('N', 'J', 'H', 'E'),
+           'max_abs_NJHE_log10': mx_log10('N', 'J', 'H', 'E'),
            'max_abs_Lcal': mx('Lcal'),
            'markov_floor_max_abs': json_obs.get('markov_floor_max_abs'),
            'float64_transfer_rel_error': json_obs.get('float64_transfer_rel_error'),
@@ -362,7 +405,9 @@ def _options(req):
            'run_timeout': num('run_timeout', 300, 1),
            'chart_timeout': num('chart_timeout', 40, 1),
            'hard_timeout': num('hard_timeout', 7200, 10),
-           'audit_certificates': bool(o.get('audit_certificates', True))}
+           'audit_certificates': bool(o.get('audit_certificates', True)),
+           'witness_retries': int(num('witness_retries', 0, 0)),
+           'witness_pick': bool(o.get('witness_pick', True))}
     out['limits_automatic'] = {k: o.get(k) in (None, []) for k in ('pole_search_budget', 'hard_timeout')}
     if out['pole_objective'] not in ('least-change', 'minimize'):
         raise EngineError('BAD_INPUT', "options.pole_objective must be 'least-change' or 'minimize'")
@@ -384,6 +429,8 @@ def _initial(req, work, opt):
     R.POLE_OPTS.update(enabled=opt['optimize_default_poles'], objective=opt['pole_objective'],
                        min_decay=opt['min_pole_decay'], budget=opt['pole_search_budget'])
     R.TIGHT_OPTS.update(budget=opt['tight_search_budget'])
+    R.DESIGN_OPTS['witness_retries'] = opt.get('witness_retries', 0)
+    R.DESIGN_OPTS['witness_pick'] = opt.get('witness_pick', True)
     # V1.0: optional parameter tuning must finish before the run's hard time limit, leaving a
     # reserve for the audit and the reports, so a certified result is never lost (case 156).
     import time as _time
@@ -499,6 +546,8 @@ def _custom(req, work, opt):
         raise EngineError('BAD_INPUT', 'Custom mode requires poles')
     poles = [str(p) for p in poles]
     R.TIGHT_OPTS.update(budget=opt['tight_search_budget'])
+    R.DESIGN_OPTS['witness_retries'] = opt.get('witness_retries', 0)
+    R.DESIGN_OPTS['witness_pick'] = opt.get('witness_pick', True)
     import time as _time
     reserve = min(900.0, max(120.0, 0.15 * opt['hard_timeout']))
     R.DESIGN_OPTS['deadline_at'] = _time.time() + max(60.0, opt['hard_timeout'] - reserve)
@@ -698,7 +747,37 @@ def self_test(work=None):
         sys.stdout = sys.__stdout__
         print('SELF-TEST exact rule E7 FAILED:', type(exc).__name__, exc)
         return 1
-    opts = {'coefficient_limit': 2000, 'audit_certificates': True, 'pole_search_budget': 300}
+    # V2.0.0: the packaged solver must use python-flint for exact linear algebra; without it FODC
+    # silently falls back to SymPy, which gives the same results several times more slowly
+    try:
+        import flint_accel as _fa
+        if os.environ.get('FODC_NO_FLINT'):
+            print('SELF-TEST python-flint: disabled by FODC_NO_FLINT')
+        else:
+            if not _fa.enable():
+                if getattr(sys, 'frozen', False):    # the packaged solver must include it
+                    raise RuntimeError('python-flint is not available in this build')
+                print('SELF-TEST python-flint: not installed; exact linear algebra uses SymPy '
+                      '(same results, slower; pip install python-flint)')
+                raise _SkipFlint()
+            import flint as _flint
+            _n = 9                                            # 81 entries: above flint_accel.MIN_ENTRIES
+            _X = _sp.Matrix(_n, _n, lambda i, j: _sp.Rational((i + 2) ** (j % 4) + 3 * i * j + (i == j) * 7, j + 1))
+            _I = _sp.eye(_n)
+            if _X.inv() * _X != _I or _X.rref()[0] != _I:
+                raise RuntimeError('inverse or rref check failed')
+            _Y = _X.row_join(_X[:, :2] * _sp.Matrix([[_sp.Rational(1, 3)], [-2]]))
+            _ns = _Y.nullspace()
+            if len(_ns) != 1 or _Y * _ns[0] != _sp.zeros(_n, 1) or _X.det() == 0:
+                raise RuntimeError('nullspace or determinant check failed')
+            print(f'SELF-TEST python-flint {_flint.__version__}: OK (exact linear algebra accelerated)')
+    except _SkipFlint:
+        pass
+    except Exception as exc:
+        sys.stdout = sys.__stdout__
+        print('SELF-TEST python-flint FAILED:', type(exc).__name__, exc)
+        return 1
+    opts ={'coefficient_limit': 2000, 'audit_certificates': True, 'pole_search_budget': 300}
     req = {'protocol': PROTOCOL, 'mode': 'initial', 'system': system, 'work_directory': str(work), 'options': opts}
     (work / 'req1.json').write_text(json.dumps(req), encoding='utf-8')
     handle(work / 'req1.json', work / 'resp1.json')

@@ -32,6 +32,11 @@ import sympy as sp
 import mpmath as mp
 
 
+def _fe(x, d=2):
+    """V2.0.0: format a double-precision error for the log; a missing value prints as n/a."""
+    return 'n/a' if x is None else f'{x:.{d}e}'
+
+
 def _lg(M):
     vals = [abs(float(v)) for v in sp.Matrix(M) if v != 0]
     return max((math.log10(v) for v in vals), default=-math.inf)
@@ -72,31 +77,49 @@ BALANCE_DIGITS = 25
 AUX_DENOMINATOR = 10**15
 
 
+STAIRCASE_DPS = 30          # V2.0.0: precision of the staircase basis (mpmath; identical on every processor)
+
+
 def _staircase_rows(real):
     """Rational auxiliary rows from an orthogonal block-Arnoldi (staircase / block-Hessenberg) basis
-    of the output-observability chain of (N, C_z).  Returns (q-r) x q rational matrix."""
-    import numpy as np
+    of the output-observability chain of (N, C_z).  Returns (q-r) x q rational matrix.
+
+    V2.0.0: computed in mpmath instead of numpy.  The numpy version used the processor's BLAS
+    routines, which differ between processors (sign and rotation choices in QR/SVD), so the same
+    system could give a different exact observer on different computers.  mpmath is pure Python and
+    gives identical results everywhere."""
     from fractions import Fraction
-    f = lambda M: np.array([[float(v) for v in sp.Matrix(M).row(i)] for i in range(sp.Matrix(M).rows)], dtype=float)
-    Nb, Cb = f(real['N']), f(real['C_z'])
-    q, r = Nb.shape[0], Cb.shape[0]
-    Qc, _ = np.linalg.qr(Cb.T)
-    rows = [Qc.T]; blk = Qc.T
-    while sum(x.shape[0] for x in rows) < q:
-        Q = np.vstack(rows)
-        nxt = blk @ Nb
-        for _ in range(2):
-            nxt = nxt - (nxt @ Q.T) @ Q
-        u, sv, vt = np.linalg.svd(nxt, full_matrices=False)
-        k = min(int((sv > sv[0]*1e-13).sum()) if sv.size and sv[0] > 0 else 0, q - Q.shape[0])
-        if k == 0:                                   # chain exhausted: complete with any orthonormal rows
-            u2, s2, vt2 = np.linalg.svd(Q, full_matrices=True)
-            rows.append(vt2[Q.shape[0]:]); break
-        blk = vt[:k]; rows.append(blk)
-    Q = np.vstack(rows)[:q]
+    with mp.workdps(STAIRCASE_DPS):
+        def m(M):
+            M = sp.Matrix(M)
+            return mp.matrix([[mp.mpf(sp.Rational(v).p)/sp.Rational(v).q for v in M.row(i)] for i in range(M.rows)])
+        Nb, Cb = m(real['N']), m(real['C_z'])
+        q, r = Nb.rows, Cb.rows
+        Qc, _ = mp.qr(Cb.T)                                   # q x q orthogonal; first r columns span C_z'
+        rows = [[Qc[j, i] for j in range(q)] for i in range(r)]
+        blk = [list(row) for row in rows]
+        tol = mp.mpf(10)**(-13)
+        while len(rows) < q:
+            Q = mp.matrix(rows)
+            nxt = mp.matrix(blk)*Nb
+            for _ in range(2):
+                nxt = nxt - (nxt*Q.T)*Q
+            U, S, V = mp.svd_r(nxt, full_matrices=False)
+            sv = [S[i] for i in range(len(S))]
+            k = 0
+            if sv and sv[0] > 0:
+                k = sum(1 for x in sv if x > sv[0]*tol)
+            k = min(k, q - len(rows))
+            if k == 0:                                        # chain exhausted: complete with any orthonormal rows
+                U2, S2, V2 = mp.svd_r(Q, full_matrices=True)
+                rows += [[V2[i, j] for j in range(q)] for i in range(len(rows), q)]
+                break
+            blk = [[V[i, j] for j in range(q)] for i in range(k)]
+            rows += blk
+        rows = rows[:q]
+        aux = [[float(v) for v in row] for row in rows[r:]]
     scale = math.sqrt(sum(float(v)**2 for v in sp.Matrix(real['C_z']))/max(1, r))
-    aux = Q[r:]*scale
-    return sp.Matrix([[sp.Rational(Fraction(float(v)).limit_denominator(AUX_DENOMINATOR)) for v in row] for row in aux])
+    return sp.Matrix([[sp.Rational(Fraction(v*scale).limit_denominator(AUX_DENOMINATOR)) for v in row] for row in aux])
 
 
 def _to_standard(real, A, B, C, L, poles, limit, label, aux_rows=None):
@@ -133,6 +156,66 @@ def _to_standard(real, A, B, C, L, poles, limit, label, aux_rows=None):
     return st
 
 
+
+# V2.0.0: optimised coordinates.  Observers with the same first r coordinates are related by
+# T = [[I, 0], [K, I]] (followed by the diagonal power-of-two scaling of standard_form_bounded).  The
+# top-left block of T N T^-1 is N11 - N12 K; K is chosen by a linear programme to minimise its largest
+# entry.  The change of coordinates is exact (P -> T P), so the certificate and minimum order are
+# unaffected; the new observer is verified exactly and screened in double precision like any other.
+K_STEP_MIN_GAIN = 0.05       # decades; smaller gains are not worth an extra double-precision screen
+K_BITS = 24                  # K is rounded to 24 significant bits (identical results on every computer)
+
+
+def _dyadic(x, bits=K_BITS):
+    if x == 0 or not math.isfinite(x):
+        return sp.Integer(0)
+    m, e = math.frexp(x)
+    return sp.Rational(int(round(m*2**bits)), 1)*(sp.Integer(2)**(e - bits) if e >= bits else
+                                                   sp.Rational(1, 2**(bits - e)))
+
+
+def _lp_K(N, r):
+    import numpy as np
+    from scipy.optimize import linprog
+    q = N.rows; a = q - r
+    N11 = np.array([[float(N[i, j]) for j in range(r)] for i in range(r)])
+    N12 = np.array([[float(N[i, j]) for j in range(r, q)] for i in range(r)])
+    if not (np.isfinite(N11).all() and np.isfinite(N12).all()):
+        return None
+    sc = max(1.0, float(np.abs(N11).max()), float(np.abs(N12).max()))
+    N11, N12 = N11/sc, N12/sc
+    K = sp.zeros(a, r)
+    for j in range(r):
+        c = np.r_[np.zeros(a), 1.0]
+        Aub = np.vstack([np.c_[-N12, -np.ones(r)], np.c_[N12, -np.ones(r)]])
+        bub = np.r_[-N11[:, j], N11[:, j]]
+        res = linprog(c, A_ub=Aub, b_ub=bub, bounds=[(None, None)]*a + [(0, None)], method='highs')
+        if res.status != 0:
+            return None
+        for i in range(a):
+            K[i, j] = _dyadic(float(res.x[i]))
+    return K
+
+
+def _k_optimized(st, A, B, C, L, poles, limit):
+    """Standard form after the K step (or None when it does not help or cannot be built)."""
+    from bounded_realization_v5_15 import standard_form_bounded
+    N = sp.Matrix(st['N']); q = N.rows; r = sp.Matrix(L).rows
+    if q == r:
+        return None
+    K = _lp_K(N, r)
+    if K is None or all(v == 0 for v in K):
+        return None
+    T = sp.eye(q); T[r:, :r] = K
+    Ti = sp.eye(q); Ti[r:, :r] = -K
+    ob = dict(N=T*N*Ti, J=T*sp.Matrix(st['J']), H=T*sp.Matrix(st['H']), E=T*sp.Matrix(st['E']),
+              P=T*sp.Matrix(st['P']), poles=list(poles))
+    st2 = standard_form_bounded(A, B, C, L, T*sp.Matrix(st['Lcal']), ob, limit=limit)
+    if st2['worst_log10'] < st['worst_log10'] - K_STEP_MIN_GAIN:
+        return st2
+    return None
+
+
 def standard_candidates(modal, A, B, C, L, poles, *, limit=2000, max_float_error=1e-6, balanced=None):
     """All standard-form realizations of ONE exact modal observer; returns list of dicts
     (each with exact checks, magnitudes, screens, accepted flag)."""
@@ -158,28 +241,40 @@ def standard_candidates(modal, A, B, C, L, poles, *, limit=2000, max_float_error
             import traceback
             out.append(dict(construction=label, status='NOT_CONSTRUCTED', reason=(str(ex) or repr(ex))[:300],
                             trace=traceback.format_exc()[-600:])); continue
-        Czs = sp.Matrix.hstack(sp.eye(r), sp.zeros(r, st['N'].rows - r))
-        fd = transfer_float64_diagnostic(st['N'], st['J'], st['H'], Czs, st['E'][:r, :])
-        td = dense_impulse_float64_diagnostic(modal, dict(N=st['N'], J=st['J'], H=st['H'], C_z=Czs))
-        fe, te = fd.get('max_relative_error'), td.get('max_relative_error')
-        checks = dict(st['checks'])
-        from sympy.polys.matrices import DomainMatrix
-        from sympy import QQ
-        checks['rank_P_equals_q'] = DomainMatrix.from_Matrix(st['P']).convert_to(QQ).rank() == st['P'].rows
-        ok = (all(checks.values()) and st['worst_log10'] < math.log10(limit)
-              and fd.get('status') == 'PASS_SCREEN' and td.get('status') == 'PASS_SCREEN'
-              and fe is not None and te is not None and math.isfinite(fe) and math.isfinite(te)
-              and max(fe, te) <= max_float_error)
-        num_ok = (all(checks.values()) and fd.get('status') == 'PASS_SCREEN' and td.get('status') == 'PASS_SCREEN'
+        variants = []
+        try:
+            st2 = _k_optimized(st, A, B, C, L, poles, limit)
+        except Exception:                        # noqa: BLE001 - optional improvement
+            st2 = None
+        if st2 is not None:
+            st2['construction'] = label + ' + optimised coordinates'
+            variants.append(st2)
+        variants.append(st)
+        for st in variants:
+            Czs = sp.Matrix.hstack(sp.eye(r), sp.zeros(r, st['N'].rows - r))
+            fd = transfer_float64_diagnostic(st['N'], st['J'], st['H'], Czs, st['E'][:r, :])
+            td = dense_impulse_float64_diagnostic(modal, dict(N=st['N'], J=st['J'], H=st['H'], C_z=Czs))
+            fe, te = fd.get('max_relative_error'), td.get('max_relative_error')
+            checks = dict(st['checks'])
+            from sympy.polys.matrices import DomainMatrix
+            from sympy import QQ
+            checks['rank_P_equals_q'] = DomainMatrix.from_Matrix(st['P']).convert_to(QQ).rank() == st['P'].rows
+            ok = (all(checks.values()) and st['worst_log10'] < math.log10(limit)
+                  and fd.get('status') == 'PASS_SCREEN' and td.get('status') == 'PASS_SCREEN'
                   and fe is not None and te is not None and math.isfinite(fe) and math.isfinite(te)
                   and max(fe, te) <= max_float_error)
-        st.update(checks=checks, float64_transfer_rel_error=fe, float64_impulse_rel_error=te,
-                  transfer_screen=fd.get('status'), impulse_screen=td.get('status'), accepted=ok,
-                  numerically_ok=num_ok,
-                  poles=list(poles), status='ACCEPTED_SAMPLED' if ok else
-                  ('LIMIT_EXCEEDED' if st['worst_log10'] >= math.log10(limit) else 'NUMERIC_REJECTED_OR_INCONCLUSIVE'))
-        out.append(st)
-        if ok:
+            num_ok = (all(checks.values()) and fd.get('status') == 'PASS_SCREEN' and td.get('status') == 'PASS_SCREEN'
+                      and fe is not None and te is not None and math.isfinite(fe) and math.isfinite(te)
+                      and max(fe, te) <= max_float_error)
+            st.update(checks=checks, float64_transfer_rel_error=fe, float64_impulse_rel_error=te,
+                      transfer_screen=fd.get('status'), impulse_screen=td.get('status'), accepted=ok,
+                      numerically_ok=num_ok,
+                      poles=list(poles), status='ACCEPTED_SAMPLED' if ok else
+                      ('LIMIT_EXCEEDED' if st['worst_log10'] >= math.log10(limit) else 'NUMERIC_REJECTED_OR_INCONCLUSIVE'))
+            out.append(st)
+            if num_ok:
+                break        # V2.0.0: the optimised variant passed the screens; the original is not needed
+        if out and out[-1].get('accepted'):
             break        # V5.23.1: the target is met; the remaining construction is not needed
     return out
 
@@ -228,7 +323,7 @@ def best_standard(modal_list, A, B, C, L, *, limit=2000, max_float_error=1e-6, l
             if 'worst_NJHE_log10' in rec:
                 log(f"[STANDARD FORM] {src} via {rec['construction']}: {rec['status']}; max|N,J,H,E| = "
                     f"{10**rec['worst_NJHE_log10']:.4g} (floor {10**fl:.4g}); float64 transfer "
-                    f"{rec['float64_transfer_rel_error']:.1e}, impulse {rec['float64_impulse_rel_error']:.1e}")
+                    f"{_fe(rec['float64_transfer_rel_error'],1)}, impulse {_fe(rec['float64_impulse_rel_error'],1)}")
     return (best[1] if best else None), recs
 
 
@@ -327,6 +422,39 @@ def design_floor_log10(A, B, C, Lcal, r, poles, attempts=200):
     return max(_lg(J), _lg(H), _lg(E))
 
 
+PASS2_MAX = 4
+# V2.0.0: the pole search is limited by counts, so that its result does not depend on the speed of the
+# computer.  On the 2,769-system benchmark every pole set accepted in pass 1 was accepted by its 9th
+# build, and every one accepted in pass 2 by its 2nd.  The time budget remains only as a safety net;
+# when it stops the search, the report says so (time_limited), because the result may then differ
+# between computers.
+PASS1_MAX_BUILDS = 10
+MIN_BUILD_SECONDS = 5          # a build started with less time left than this is not started
+FALLBACK_BUILD_SECONDS = 600   # the best-available build, when nothing usable was built, gets at least this long
+FIRST_BUILD_SECONDS = 60       # the first pole-set build always gets at least this long (as in V2.0, where
+                               # the first build ran to completion however small the budget)
+
+
+def _within_budget(fn, remaining, *args, **kw):
+    """V2.0.0: run one pole-set build under a hard deadline equal to the time left in the pole
+    search budget.  Returns (result, stopped); stopped is True when the deadline interrupted it."""
+    from stage_deadline import deadline, StageTimeout
+    if remaining is not None and remaining < MIN_BUILD_SECONDS:
+        return None, True
+    try:
+        with deadline(remaining) as h:
+            return fn(*args, **kw), False
+    except StageTimeout:
+        if not h.fired:
+            raise
+        return None, True
+
+
+def _time_limited(report):
+    """V2.0.0: True when the time budget (the safety net) cut the pole search short."""
+    return any('TIME' in str(e.get('status', '')) for e in report.get('evaluated', []))
+
+
 def optimize_poles_standard(A, B, C, L, Lcal, base_poles, *, limit=2000, max_err=1e-6,
                             min_decay=sp.Rational(1, 8), budget=1800, attempts=200, log=print,
                             skip_unscaled=True):
@@ -342,6 +470,9 @@ def optimize_poles_standard(A, B, C, L, Lcal, base_poles, *, limit=2000, max_err
     overall = None                 # best (key, observer, candidate) over all evaluated pole sets
     lowest_skipped = None          # (floor, candidate) of the most promising skipped pole set
     deferred = []                  # pole sets for the second (modal-row) pass
+    built_any = False              # has a pass-1 build run to completion?
+    pass1_builds = 0               # V2.0.0: pass-1 builds started (limited by PASS1_MAX_BUILDS)
+    first_stopped = None           # first pole set whose pass-1 build was stopped by the budget
     for c in cands:
         if time.time() - t0 > budget:
             report['evaluated'].append(dict(label=c['label'], status='SKIPPED_TIME_BUDGET')); continue
@@ -373,11 +504,32 @@ def optimize_poles_standard(A, B, C, L, Lcal, base_poles, *, limit=2000, max_err
             report['evaluated'].append(rec)
             log(f"[POLE SELECTION] {c['label']} (slowest pole {-c['slowest']}): skipped, standard-design floor "
                 f"{10**dfl:.3g} above the target ({rec['time_s']} s)")
-            deferred.append((c, None))
+            deferred.append((c, None, dfl))
             continue
         # pass 1: certified design only; the expensive modal-row stage is deferred to pass 2
-        best, recs = design_best_at_poles(A, B, C, L, Lcal, c['poles'], limit=limit, max_err=max_err,
-                                          attempts=attempts)
+        if pass1_builds >= PASS1_MAX_BUILDS:
+            # V2.0.0: build limit reached; the pole set stays a candidate for pass 2 (ordered by floor)
+            rec = dict(label=c['label'], poles=[str(x) for x in c['poles']], slowest_pole_abs_re=str(c['slowest']),
+                       status='SKIPPED_BUILD_LIMIT', floor_log10=None if dfl is None else round(dfl, 3),
+                       worst_NJHE_log10=None, time_s=round(time.time() - t1, 1))
+            report['evaluated'].append(rec)
+            deferred.append((c, None, dfl))
+            continue
+        pass1_builds += 1
+        remaining = budget - (time.time() - t0)
+        if not built_any:          # V2.0.0: a small budget must not stop every build before one is done
+            remaining = max(FIRST_BUILD_SECONDS, remaining)
+        out, stopped = _within_budget(design_best_at_poles, remaining, A, B, C, L, Lcal,
+                                      c['poles'], limit=limit, max_err=max_err, attempts=attempts)
+        if stopped:
+            if first_stopped is None:
+                first_stopped = c
+            report['evaluated'].append(dict(label=c['label'], status='STOPPED_TIME_BUDGET',
+                                            time_s=round(time.time() - t1, 1)))
+            log(f"[POLE SELECTION] {c['label']}: stopped at the time budget ({round(time.time() - t1, 1)} s)")
+            continue
+        built_any = True
+        best, recs = out
         fl = min((r_['floor_log10'] for r_ in recs if 'floor_log10' in r_), default=None)
         rec = dict(label=c['label'], poles=[str(x) for x in c['poles']], slowest_pole_abs_re=str(c['slowest']),
                    status='ACCEPTED_SAMPLED' if best and best['accepted'] else 'NOT_ACCEPTED',
@@ -388,22 +540,33 @@ def optimize_poles_standard(A, B, C, L, Lcal, base_poles, *, limit=2000, max_err
             + (f"standard max|N,J,H,E| = {10**rec['worst_NJHE_log10']:.4g}" if rec['worst_NJHE_log10'] is not None else 'no standard form')
             + (f" (floor {10**fl:.4g})" if fl is not None else '') + f" ({rec['time_s']} s)")
         if best and best['accepted']:
-            report.update(status='ACCEPTED_SAMPLED', selected=rec, time_s=round(time.time() - t0, 1))
+            report.update(time_limited=_time_limited(report), status='ACCEPTED_SAMPLED', selected=rec, time_s=round(time.time() - t0, 1))
             return report, dict(best, poles=c['poles'], pole_label=c['label'])
         if best is not None and (overall is None or candidate_key(best) < overall[0]):
             overall = (candidate_key(best), best, c, rec)
-        deferred.append((c, best))
+        deferred.append((c, best, fl if fl is not None else dfl))
     # pass 2: no pole set met the target with the certified design; add the modal-row observers at
     # the pole sets that passed the pre-check, in the same least-change order
-    for c, b1 in deferred:
+    # V2.0.0: the second pass visits the pole sets in order of their standard-design floor (lowest
+    # first) and at most PASS2_MAX (4) of them.  On 346 test systems the second pass met the
+    # coefficient limit 5 times, always at its first or second set; 4 sets keep the best observer in
+    # all but 5 systems while saving a quarter of the second-pass time.
+    deferred.sort(key=lambda t: (t[2] is None, t[2] if t[2] is not None else 0.0))
+    for c, b1, _fl in deferred[:PASS2_MAX]:
         if time.time() - t0 > budget:
             break
         t1 = time.time()
         try:
-            b2, _ = modal_best_at_poles(A, B, C, L, Lcal, c['poles'], limit=limit, max_err=max_err,
-                                        attempts=attempts)
+            out, stopped = _within_budget(modal_best_at_poles, budget - (time.time() - t0), A, B, C, L, Lcal,
+                                          c['poles'], limit=limit, max_err=max_err, attempts=attempts)
+            b2 = out[0] if out else None
         except Exception:                            # noqa: BLE001
-            b2 = None
+            b2, stopped = None, False
+        if stopped:
+            report['evaluated'].append(dict(label=c['label'], status='STOPPED_TIME_BUDGET', stage='modal-row (pass 2)',
+                                            time_s=round(time.time() - t1, 1)))
+            log(f"[POLE SELECTION] {c['label']}: second pass stopped at the time budget ({round(time.time() - t1, 1)} s)")
+            break
         best = b1
         if b2 is not None and (best is None or candidate_key(b2) < candidate_key(best)):
             best = b2
@@ -416,24 +579,31 @@ def optimize_poles_standard(A, B, C, L, Lcal, base_poles, *, limit=2000, max_err
         log(f"[POLE SELECTION] {c['label']} (slowest pole {-c['slowest']}): {rec['status']}; second pass "
             f"({rec['time_s']} s)")
         if ok:
-            report.update(status='ACCEPTED_SAMPLED', selected=rec, time_s=round(time.time() - t0, 1))
+            report.update(time_limited=_time_limited(report), status='ACCEPTED_SAMPLED', selected=rec, time_s=round(time.time() - t0, 1))
             return report, dict(best, poles=c['poles'], pole_label=c['label'])
         if best is not None and (overall is None or candidate_key(best) < overall[0]):
             overall = (candidate_key(best), best, c, rec)
-    if overall is None and lowest_skipped is not None:
-        # nothing was built (all pole sets above the target): build the most promising one anyway
-        c = lowest_skipped[1]
-        best, recs = staged_best_at_poles(A, B, C, L, Lcal, c['poles'], limit=limit, max_err=max_err,
-                                          attempts=attempts)
+    if overall is None and (lowest_skipped is not None or first_stopped is not None):
+        # nothing usable was built: build the most promising pole set anyway.  V2.0.0: this build gets
+        # at least FALLBACK_BUILD_SECONDS (10 min); stopping it at the pole search budget left only the
+        # exact design at the nominal poles, whose coefficients can be enormous (up to 1e24 on the
+        # 3,000-system benchmark), while with no limit at all one system ran for over an hour
+        c = lowest_skipped[1] if lowest_skipped is not None else first_stopped
+        out, stopped = _within_budget(staged_best_at_poles, max(FALLBACK_BUILD_SECONDS, budget - (time.time() - t0)), A, B, C, L,
+                                      Lcal, c['poles'], limit=limit, max_err=max_err, attempts=attempts)
+        best = out[0] if out else None
+        if stopped:
+            report['evaluated'].append(dict(label=c['label'], status='STOPPED_TIME_BUDGET', stage='best available'))
+            log(f"[POLE SELECTION] {c['label']}: best-available build stopped at the time limit")
         if best is not None:
             overall = (candidate_key(best), best, c, dict(label=c['label'], status='BEST_AVAILABLE'))
             log(f"[POLE SELECTION] {c['label']} (slowest pole {-c['slowest']}): BEST_AVAILABLE ")
     if overall is not None:
         _, best, c, rec = overall
-        report.update(status='BEST_AVAILABLE', selected=rec, time_s=round(time.time() - t0, 1))
+        report.update(time_limited=_time_limited(report), status='BEST_AVAILABLE', selected=rec, time_s=round(time.time() - t0, 1))
         log(f"[POLE SELECTION] best observer found: {c['label']}")
         return report, dict(best, poles=c['poles'], pole_label=c['label'], target_met=False)
-    report.update(status='NO_POLE_SET_ACCEPTED', time_s=round(time.time() - t0, 1))
+    report.update(time_limited=_time_limited(report), status='NO_POLE_SET_ACCEPTED', time_s=round(time.time() - t0, 1))
     return report, None
 
 
