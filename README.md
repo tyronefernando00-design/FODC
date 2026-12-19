@@ -35,13 +35,13 @@ FODC can be used in three ways:
 
    | Windows | macOS | Linux |
    |:---:|:---:|:---:|
-   | [**FODC for Windows**](https://github.com/tyronefernando00-design/FODC/releases/latest/download/FODC_V1.0_Windows_x64.zip)<br>x64, about 70 MB | [**FODC for macOS**](https://github.com/tyronefernando00-design/FODC/releases/latest/download/FODC_V1.0_macOS_arm64.zip)<br>Apple silicon (M1 or later), about 70 MB | [**FODC for Linux**](https://github.com/tyronefernando00-design/FODC/releases/latest/download/FODC_V1.0_Linux_x64.zip)<br>x64, about 110 MB |
+   | [**FODC for Windows**](https://github.com/tyronefernando00-design/FODC/releases/latest/download/FODC_V2.0_Windows_x64.zip)<br>x64, about 70 MB | [**FODC for macOS**](https://github.com/tyronefernando00-design/FODC/releases/latest/download/FODC_V2.0_macOS_arm64.zip)<br>Apple silicon (M1 or later), about 70 MB | [**FODC for Linux**](https://github.com/tyronefernando00-design/FODC/releases/latest/download/FODC_V2.0_Linux_x64.zip)<br>x64, about 110 MB |
 
    Intel Macs and other computers can build the solver from `solver_src/` (see the user guide, §12). All files and release notes: [latest release](https://github.com/tyronefernando00-design/FODC/releases/latest).
 
 2. **Unzip it and move the folder** to where you want to keep it, for example Documents.
 
-3. **Inside MATLAB, change directory to the `matlab` folder** in the downloaded folder (for example `C:\Users\<name>\Documents\FODC_V1.0_Windows_x64\matlab`) and then, at the MATLAB command prompt, type `FODC_setup`. Thereafter FODC works from any folder, every time you start MATLAB. If you move the FODC folder later, run `FODC_setup` again.
+3. **Inside MATLAB, change directory to the `matlab` folder** in the downloaded folder (for example `C:\Users\<name>\Documents\FODC_V2.0_Windows_x64\matlab`) and then, at the MATLAB command prompt, type `FODC_setup`. Thereafter FODC works from any folder, every time you start MATLAB. If you move the FODC folder later, run `FODC_setup` again.
 
 4. **Try it** in the MATLAB Command Window:
 
