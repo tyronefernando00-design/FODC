@@ -125,4 +125,4 @@ Accepted contributions are credited in two places:
 The software authorship in [`CITATION.cff`](../CITATION.cff) remains with the creator of FODC.
 
 If you use FODC in published work, please cite the papers listed in the
-[README](README.md#how-to-cite).
+[README](../README.md#how-to-cite).

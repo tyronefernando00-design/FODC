@@ -1,7 +1,7 @@
 # Contributors
 
 FODC was created by **Tyrone Fernando** (The University of Western Australia), who
-developed the theory in the papers listed in the [README](README.md#how-to-cite) and
+developed the theory in the papers listed in the [README](../README.md#how-to-cite) and
 maintains the software. The software was built with the assistance of two AI systems, Claude (Anthropic) and
 ChatGPT (OpenAI), for programming and testing.
 
