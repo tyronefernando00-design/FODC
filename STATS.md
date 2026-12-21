@@ -1,12 +1,12 @@
 # FODC usage statistics
 
-Updated daily from GitHub. Last update: **2026-12-21**. Data since 2026-12-02.
+Updated daily from GitHub. Last update: **2026-12-22**. Data since 2026-12-02.
 
 | Since 2026-12-02 | |
 |---|---|
-| Page views | 556 |
+| Page views | 564 |
 | Distinct visitors in the last 14 days (each counted once) | 22 |
-| Repository clones (includes Colab sessions and automatic builds) | 956 |
+| Repository clones (includes Colab sessions and automatic builds) | 1025 |
 | Release downloads (GitHub, packages) | 55 |
 | Google Colab sessions (all versions) | 18 |
 | MATLAB File Exchange downloads (to 2026-12-17) | 7 |
@@ -20,12 +20,12 @@ xychart-beta
     title "Page views per week"
     x-axis ["W49", "W50", "W51"]
     y-axis "views"
-    bar [293, 189, 74]
+    bar [293, 189, 82]
 ```
 
 | Week | Views | Unique visitors (sum of daily) | Clones | Unique cloners (sum of daily) |
 |---|---|---|---|---|
-| 2026-W51 | 74 | 9 | 156 | 79 |
+| 2026-W51 | 82 | 10 | 225 | 111 |
 | 2026-W50 | 189 | 28 | 420 | 189 |
 | 2026-W49 | 293 | 27 | 380 | 157 |
 
@@ -35,6 +35,7 @@ xychart-beta
 
 | Date | Views | Visitors | New | Returning |
 |---|---|---|---|---|
+| 2026-12-20 | 8 | 1 | 0–1 | 0–1 |
 | 2026-12-19 | 14 | 1 | 0–1 | 0–1 |
 | 2026-12-18 | 19 | 3 | 0–2 | 1–3 |
 | 2026-12-17 | 0 | 0 | 0 | 0 |
@@ -48,7 +49,6 @@ xychart-beta
 | 2026-12-09 | 30 | 6 | 2 | 4 |
 | 2026-12-08 | 68 | 13 | 11 | 2 |
 | 2026-12-07 | 50 | 4 | 3 | 1 |
-| 2026-12-06 | 5 | 1 | 0 | 1 |
 
 ## Release downloads (total to date)
 
@@ -111,8 +111,8 @@ Visitors who arrived by clicking a link on another website. Visitors who type th
 
 | Page | Views | Unique visitors |
 |---|---|---|
-| `/tyronefernando00-design/FODC` | 108 | 21 |
-| `/tyronefernando00-design/FODC/blob/stats/STATS.md` | 40 | 1 |
+| `/tyronefernando00-design/FODC` | 112 | 21 |
+| `/tyronefernando00-design/FODC/blob/stats/STATS.md` | 39 | 1 |
 | `/tyronefernando00-design/FODC/tree/stats` | 26 | 1 |
 | `/tyronefernando00-design/FODC/tree/main` | 22 | 2 |
 | `/tyronefernando00-design/FODC/discussions` | 5 | 1 |
