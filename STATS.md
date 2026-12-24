@@ -1,6 +1,6 @@
 # FODC usage statistics
 
-Updated daily from GitHub. Last update: **2026-12-24**. Data since 2026-12-02.
+Updated daily from GitHub. Last update: **2026-12-25**. Data since 2026-12-02.
 
 | Since 2026-12-02 | |
 |---|---|
