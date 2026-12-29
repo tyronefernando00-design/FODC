@@ -1,12 +1,12 @@
 # FODC usage statistics
 
-Updated daily from GitHub. Last update: **2026-12-29**. Data since 2026-12-02.
+Updated daily from GitHub. Last update: **2026-12-30**. Data since 2026-12-02.
 
 | Since 2026-12-02 | |
 |---|---|
 | Page views | 590 |
-| Distinct visitors in the last 14 days (each counted once) | 9 |
-| Repository clones (includes Colab sessions and automatic builds) | 1115 |
+| Distinct visitors in the last 14 days (each counted once) | 7 |
+| Repository clones (includes Colab sessions and automatic builds) | 1122 |
 | Release downloads (GitHub, packages) | 55 |
 | Google Colab sessions (all versions) | 18 |
 | MATLAB File Exchange downloads (to 2026-12-17) | 7 |
@@ -18,13 +18,14 @@ Updated daily from GitHub. Last update: **2026-12-29**. Data since 2026-12-02.
 ```mermaid
 xychart-beta
     title "Page views per week"
-    x-axis ["W49", "W50", "W51", "W52"]
+    x-axis ["W49", "W50", "W51", "W52", "W53"]
     y-axis "views"
-    bar [293, 189, 82, 26]
+    bar [293, 189, 82, 26, 0]
 ```
 
 | Week | Views | Unique visitors (sum of daily) | Clones | Unique cloners (sum of daily) |
 |---|---|---|---|---|
+| 2026-W53 | 0 | 0 | 7 | 3 |
 | 2026-W52 | 26 | 10 | 90 | 50 |
 | 2026-W51 | 82 | 10 | 225 | 111 |
 | 2026-W50 | 189 | 28 | 420 | 189 |
@@ -36,6 +37,7 @@ xychart-beta
 
 | Date | Views | Visitors | New | Returning |
 |---|---|---|---|---|
+| 2026-12-28 | 0 | 0 | 0 | 0 |
 | 2026-12-27 | 3 | 1 | 0–1 | 0–1 |
 | 2026-12-26 | 6 | 3 | 0–2 | 1–3 |
 | 2026-12-25 | 6 | 2 | 1–2 | 0–1 |
@@ -49,7 +51,6 @@ xychart-beta
 | 2026-12-17 | 0 | 0 | 0 | 0 |
 | 2026-12-16 | 9 | 1 | 0–1 | 0–1 |
 | 2026-12-15 | 17 | 1 | – | – |
-| 2026-12-14 | 15 | 3 | – | – |
 
 ## Release downloads (total to date)
 
@@ -111,9 +112,9 @@ Visitors who arrived by clicking a link on another website. Visitors who type th
 
 | Page | Views | Unique visitors |
 |---|---|---|
-| `/tyronefernando00-design/FODC` | 46 | 7 |
-| `/tyronefernando00-design/FODC/blob/stats/STATS.md` | 16 | 1 |
-| `/tyronefernando00-design/FODC/tree/stats` | 12 | 1 |
+| `/tyronefernando00-design/FODC` | 39 | 5 |
+| `/tyronefernando00-design/FODC/blob/stats/STATS.md` | 11 | 1 |
+| `/tyronefernando00-design/FODC/tree/stats` | 9 | 1 |
 | `/tyronefernando00-design/FODC/releases/new` | 4 | 1 |
 | `/tyronefernando00-design/FODC/tree/main` | 3 | 2 |
 | `/tyronefernando00-design/FODC/discussions/2` | 2 | 2 |
