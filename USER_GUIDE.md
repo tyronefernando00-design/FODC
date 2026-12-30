@@ -247,7 +247,7 @@ FODC computes in **exact rational arithmetic**.
 
 ![How FODC certifies the minimum order q_min](docs/FODC_how_qmin_v3.png)
 
-q_min lies between q₀ and n₀ − p: condition (A) always has solutions there, and condition (S) decides whether an observer of that order exists. Below q₀, condition (A) is impossible; beyond n₀ − p, no observer is possible. Since V2.0, FODC finds q_min directly from the formula q_min = n₀ − p − Σⱼ bⱼ ([arXiv:2609.37992](https://arxiv.org/abs/2609.37992)), where b = (b₁, b₂, …) is the greatest feasible chain-length profile. FODC builds b one entry at a time with an exact prefix test, and every rejected prefix is kept as an exact certificate. Feasible orders may have gaps, so the formula locates q_min without testing the orders one by one. When the chain decision procedure below settles the order quickly with exact rules, FODC uses that result instead. When every ηⱼ = 1 and (A, C) is observable, the green band runs from r to n − p, with Darouach's and Luenberger's observers at its two ends.
+q_min lies between q₀ and n₀ − p: condition (A) always has solutions there, and condition (S) decides whether an observer of that order exists. Below q₀, condition (A) is impossible; beyond n₀ − p, no observer is possible. Since V2.0, FODC finds q_min directly from the formula q_min = n₀ − p − Σⱼ bⱼ ([arXiv:2609.37992v3](https://arxiv.org/abs/2609.37992v3)), where b = (b₁, b₂, …) is the greatest feasible chain-length profile. FODC builds b one entry at a time with an exact prefix test, and every rejected prefix is kept as an exact certificate. Feasible orders may have gaps, so the formula locates q_min without testing the orders one by one. When the chain decision procedure below settles the order quickly with exact rules, FODC uses that result instead. When every ηⱼ = 1 and (A, C) is observable, the green band runs from r to n − p, with Darouach's and Luenberger's observers at its two ends.
 
 FODC looks for the smallest order q at which a *witness subspace* exists: a subspace of ker C ∩ ker L that satisfies the algebraic observer condition (A) and the spectral condition (S) of the papers in §14.
 
@@ -418,7 +418,7 @@ The script builds `bin/FODC_Solver` (with its `bin/_internal/` folder), copies t
 If you use FODC in published work, please cite:
 
 1. T. Fernando, "A Minimum-Order Functional Observer Beyond the Darouach and Luenberger Constructions," arXiv:2609.33615, 2026.
-2. T. Fernando, "Complete Characterization of Minimum-Order Functional Observers from Darouach to Luenberger," arXiv:2609.37992, 2026.
+2. T. Fernando, "Complete Characterization of Minimum-Order Functional Observers from Darouach to Luenberger," arXiv:2609.37992, 2026. FODC V2.0 is based on version 3 of this paper ([arXiv:2609.37992v3](https://arxiv.org/abs/2609.37992v3)), which gives the chain-length profile formula; later versions present the minimum order through a rank recursion.
 
 Machine-readable details are in `CITATION.cff`.
 

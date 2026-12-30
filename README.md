@@ -139,7 +139,7 @@ FO: functionally observable. Invalid input: rank [C; L] < p + r. Systems that ar
 
 ![How FODC certifies the minimum order q_min](docs/FODC_how_qmin_axis_v3.png)
 
-q_min lies between q₀ and n₀ − p. FODC finds it directly from the formula q_min = n₀ − p − Σⱼ bⱼ ([arXiv:2609.37992](https://arxiv.org/abs/2609.37992)), where b is the greatest feasible chain-length profile, found by an exact test, so the q_min that FODC reports is certified. When every ηⱼ = 1 and (A, C) is observable, the green band runs from r to n − p, with Darouach's and Luenberger's observers at its two ends. Condition (A) is the algebraic observer condition and condition (S) the spectral condition of the FODC papers. The full figure and details are in [§9 of the user guide](USER_GUIDE.md#9-how-q_min-is-certified).
+q_min lies between q₀ and n₀ − p. FODC finds it directly from the formula q_min = n₀ − p − Σⱼ bⱼ ([arXiv:2609.37992v3](https://arxiv.org/abs/2609.37992v3)), where b is the greatest feasible chain-length profile, found by an exact test, so the q_min that FODC reports is certified. When every ηⱼ = 1 and (A, C) is observable, the green band runs from r to n − p, with Darouach's and Luenberger's observers at its two ends. Condition (A) is the algebraic observer condition and condition (S) the spectral condition of the FODC papers. The full figure and details are in [§9 of the user guide](USER_GUIDE.md#9-how-q_min-is-certified).
 
 ## Contents
 
@@ -156,7 +156,7 @@ q_min lies between q₀ and n₀ − p. FODC finds it directly from the formula 
 If you use FODC in published work, please cite the two papers (the theory behind FODC) and the software (FODC itself):
 
 1. T. Fernando, "A Minimum-Order Functional Observer Beyond the Darouach and Luenberger Constructions," [arXiv:2609.33615](https://arxiv.org/abs/2609.33615), 2026.
-2. T. Fernando, "Complete Characterization of Minimum-Order Functional Observers from Darouach to Luenberger," [arXiv:2609.37992](https://arxiv.org/abs/2609.37992), 2026.
+2. T. Fernando, "Complete Characterization of Minimum-Order Functional Observers from Darouach to Luenberger," [arXiv:2609.37992](https://arxiv.org/abs/2609.37992), 2026. FODC V2.0 is based on version 3 of this paper ([arXiv:2609.37992v3](https://arxiv.org/abs/2609.37992v3)), which gives the chain-length profile formula; later versions present the minimum order through a rank recursion.
 3. T. Fernando, *FODC: Functional Observer Design Calculator*, version 1.0, 2026, [doi:10.5281/zenodo.24741679](https://doi.org/10.5281/zenodo.24741679).
 
 Machine-readable details are in [`CITATION.cff`](CITATION.cff).

@@ -2,7 +2,7 @@
 
 Implements Section VIII of the paper
     T. Fernando, "Complete characterization of minimum-order functional observers from
-    Darouach to Luenberger" (arXiv:2609.37992),
+    Darouach to Luenberger" (arXiv:2609.37992v3),
 for arbitrary pole assignment, in the original state coordinates:
 
     q_min = n0 - p - (b_1 + ... + b_{rho0-1}),
