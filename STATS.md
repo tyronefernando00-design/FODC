@@ -1,12 +1,12 @@
 # FODC usage statistics
 
-Updated daily from GitHub. Last update: **2026-12-31**. Data since 2026-12-02.
+Updated daily from GitHub. Last update: **2027-01-01**. Data since 2026-12-02.
 
 | Since 2026-12-02 | |
 |---|---|
 | Page views | 593 |
 | Distinct visitors in the last 14 days (each counted once) | 9 |
-| Repository clones (includes Colab sessions and automatic builds) | 1134 |
+| Repository clones (includes Colab sessions and automatic builds) | 1152 |
 | Release downloads (GitHub, packages) | 55 |
 | Google Colab sessions (all versions) | 18 |
 | MATLAB File Exchange downloads (to 2026-12-17) | 7 |
@@ -25,7 +25,7 @@ xychart-beta
 
 | Week | Views | Unique visitors (sum of daily) | Clones | Unique cloners (sum of daily) |
 |---|---|---|---|---|
-| 2026-W53 | 3 | 2 | 19 | 10 |
+| 2026-W53 | 3 | 2 | 37 | 20 |
 | 2026-W52 | 26 | 10 | 90 | 50 |
 | 2026-W51 | 82 | 10 | 225 | 111 |
 | 2026-W50 | 189 | 28 | 420 | 189 |
@@ -37,6 +37,7 @@ xychart-beta
 
 | Date | Views | Visitors | New | Returning |
 |---|---|---|---|---|
+| 2026-12-30 | 0 | 0 | 0 | 0 |
 | 2026-12-29 | 3 | 2 | 2 | 0 |
 | 2026-12-28 | 0 | 0 | 0 | 0 |
 | 2026-12-27 | 3 | 1 | 0–1 | 0–1 |
@@ -50,7 +51,6 @@ xychart-beta
 | 2026-12-19 | 14 | 1 | 0–1 | 0–1 |
 | 2026-12-18 | 19 | 3 | 0–2 | 1–3 |
 | 2026-12-17 | 0 | 0 | 0 | 0 |
-| 2026-12-16 | 9 | 1 | 0–1 | 0–1 |
 
 ## Release downloads (total to date)
 
@@ -106,22 +106,22 @@ Visitors who arrived by clicking a link on another website. Visitors who type th
 
 | Site | Views | Unique visitors |
 |---|---|---|
-| github.com | 3 | 1 |
 | Google | 1 | 1 |
+| github.com | 1 | 1 |
 
 ## Most viewed pages (last 14 days)
 
 | Page | Views | Unique visitors |
 |---|---|---|
-| `/tyronefernando00-design/FODC` | 35 | 7 |
+| `/tyronefernando00-design/FODC` | 30 | 7 |
 | `/tyronefernando00-design/FODC/blob/stats/STATS.md` | 10 | 1 |
-| `/tyronefernando00-design/FODC/tree/stats` | 8 | 1 |
+| `/tyronefernando00-design/FODC/tree/stats` | 7 | 1 |
 | `/tyronefernando00-design/FODC/tree/main` | 3 | 2 |
 | `/tyronefernando00-design/FODC/discussions` | 2 | 2 |
 | `/tyronefernando00-design/FODC/discussions/2` | 2 | 2 |
-| `/tyronefernando00-design/FODC/commits` | 2 | 1 |
 | `/tyronefernando00-design/FODC/releases/new` | 2 | 1 |
 | `/tyronefernando00-design/FODC/tree/main/python` | 2 | 1 |
 | `/tyronefernando00-design/FODC/actions/runs/50434015614` | 1 | 1 |
+| `/tyronefernando00-design/FODC/actions/runs/50442167618` | 1 | 1 |
 
 Unique visitors are counted by GitHub per day, so weekly figures are sums of daily counts, and someone who visits on several days is counted on each day. The figure "distinct visitors in the last 14 days" is GitHub's own count in which each visitor is counted once. Colab sessions are counted by a small file, `colab_session.txt`, that the Colab notebook downloads from the latest release when its setup cell runs (no personal data). Each session also clones the repository, so it appears among the clones too, as do FODC's own automatic builds on GitHub. Full data: [`data/`](data/).
